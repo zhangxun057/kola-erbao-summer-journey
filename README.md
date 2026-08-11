@@ -1,5 +1,11 @@
 # 可乐和二宝的夏日环线
 
+[简体中文](README.md) · [English](README.en.md)
+
+[![在线体验](https://img.shields.io/badge/demo-GitHub%20Pages-2ea44f?style=flat-square)](https://zhangxun057.github.io/kola-erbao-summer-journey/)
+[![GitHub Release](https://img.shields.io/github/v/release/zhangxun057/kola-erbao-summer-journey?style=flat-square)](https://github.com/zhangxun057/kola-erbao-summer-journey/releases)
+[![GitHub stars](https://img.shields.io/github/stars/zhangxun057/kola-erbao-summer-journey?style=flat-square)](https://github.com/zhangxun057/kola-erbao-summer-journey/stargazers)
+
 <p align="center">
   <img src="docs/assets/home-cover-mobile.webp" width="360" alt="可乐和二宝的夏日环线首页">
 </p>
@@ -154,3 +160,5 @@ http://localhost:8000/prototype/01-map-home/index-0811.html
 本仓库自有源代码按 [MIT License](LICENSE) 提供。原创文档与视觉内容在未另行说明时采用 **CC BY-NC-SA 4.0**。第三方商标、角色、文物图片、场馆资料和非官方同人内容不因本仓库许可证获得额外授权，详见 [NOTICE.md](NOTICE.md)。
 
 这是一个仍在真实旅行中继续生长的项目。欢迎通过 Issue 交流亲子旅行、儿童交互、博物馆任务和景区游戏化的经验。
+
+如果你也在探索“亲子旅行 × 游戏化 × AI Coding”，欢迎点一个 **Star** 保存这个案例，或在 [Issues](https://github.com/zhangxun057/kola-erbao-summer-journey/issues) 中留下建议。Star 会帮助更多同类实践者在 GitHub 上发现它。
