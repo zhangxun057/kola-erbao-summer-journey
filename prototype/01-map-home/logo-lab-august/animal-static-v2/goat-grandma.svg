@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">山羊随行长辈头像</title>
+  <desc id="desc">戴老花镜和紫红披肩、神情慈祥的原创山羊婆婆</desc>
+  <circle id="badge" cx="80" cy="80" r="72" fill="#d9b8d8"/>
+  <circle cx="80" cy="80" r="68" fill="none" stroke="#fff7e4" stroke-width="8"/>
+  <g id="horns" fill="#e9c777" stroke="#654a3e" stroke-width="4" stroke-linejoin="round">
+    <path d="M52 55C31 48 28 27 42 17c-2 16 5 24 19 27Z"/>
+    <path d="M108 55c21-7 24-28 10-38 2 16-5 24-19 27Z"/>
+  </g>
+  <g id="ears" fill="#eee1c7" stroke="#654a3e" stroke-width="4">
+    <path d="M47 63c-17-10-28-4-29 7 0 11 13 17 27 9Z"/>
+    <path d="M113 63c17-10 28-4 29 7 0 11-13 17-27 9Z"/>
+  </g>
+  <path id="shawl" d="M26 149c7-28 25-43 54-43s47 15 54 43Z" fill="#9b566f"/>
+  <path id="face" d="M44 62c0-25 15-40 36-40s36 15 36 40v38c0 24-15 37-36 37s-36-13-36-37Z" fill="#f3ead8" stroke="#654a3e" stroke-width="4"/>
+  <path id="hair" d="M49 54c-6-15 4-26 15-22 0-13 21-17 27-5 8-7 22 1 19 15 8 2 10 12 4 19-8-9-19-13-34-13-12 0-22 2-31 6Z" fill="#fff9ea" stroke="#654a3e" stroke-width="4" stroke-linejoin="round"/>
+  <g id="brows" fill="none" stroke="#7b6557" stroke-width="3" stroke-linecap="round">
+    <path d="M53 72c5-4 11-4 16-1"/>
+    <path d="M91 71c5-3 11-3 16 1"/>
+  </g>
+  <g id="glasses" fill="none" stroke="#8a5d65" stroke-width="3.5">
+    <ellipse cx="62" cy="83" rx="14" ry="12"/>
+    <ellipse cx="98" cy="83" rx="14" ry="12"/>
+    <path d="M76 82h8M44 80l5 1M116 80l-5 1"/>
+  </g>
+  <g id="eyes" fill="none" stroke="#4e3a34" stroke-width="3" stroke-linecap="round">
+    <path d="M56 84c4 3 8 3 12 0"/>
+    <path d="M92 84c4 3 8 3 12 0"/>
+  </g>
+  <path id="nose" d="M74 94c1 6 3 9 6 9s5-3 6-9" fill="none" stroke="#9b7968" stroke-width="2.5" stroke-linecap="round"/>
+  <path id="mouth" d="M66 111c8 7 20 7 28 0" fill="none" stroke="#9b5d59" stroke-width="3" stroke-linecap="round"/>
+  <path id="chin" d="M73 120c4 3 10 3 14 0M75 126l5 10 5-10" fill="none" stroke="#d6c6ad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="wrinkles" fill="none" stroke="#c5ab96" stroke-width="1.7" stroke-linecap="round">
+    <path d="M52 98l-6 2M108 98l6 2M57 116l-5 4M103 116l5 4"/>
+  </g>
+  <circle id="brooch" cx="80" cy="130" r="6" fill="#f0bd4a" stroke="#fff2b2" stroke-width="2"/>
+</svg>

@@ -1,0 +1,2516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#9a684b">
+  <title>可乐和二宝的夏日环线</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --sky-1: #82dce7;
+      --sky-2: #dcf3c9;
+      --sky-3: #fff0b1;
+      --ink: #4a3026;
+      --ink-soft: rgba(74, 48, 38, .66);
+      --paper: #f7e2ba;
+      --accent: #b9533f;
+      --accent-soft: rgba(185, 83, 63, .22);
+      --route-done: #f7e2ba;
+      --glass: rgba(255,255,255,.24);
+      font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-width: 320px; min-height: 100%; }
+    body { color: var(--ink); background: var(--sky-1); }
+    button, a { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--paper);
+      outline-offset: 4px;
+    }
+
+    .app {
+      position: relative;
+      isolation: isolate;
+      min-height: 100svh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 76% 12%, rgba(255,255,255,.54) 0 7%, transparent 20%),
+        linear-gradient(142deg, var(--sky-1) 0%, var(--sky-2) 55%, var(--sky-3) 100%);
+      transition: background .8s cubic-bezier(.2,.75,.2,1);
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -4;
+      opacity: .22;
+      background-image: radial-gradient(rgba(255,255,255,.9) 1.2px, transparent 1.2px);
+      background-size: 31px 31px;
+      mask-image: linear-gradient(#000, transparent 68%);
+    }
+
+    .home-view { min-height: 100svh; }
+
+    .brand {
+      position: absolute;
+      z-index: 30;
+      top: 132px;
+      left: clamp(22px, 4vw, 64px);
+      display: none;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border: 3px solid currentColor;
+      border-radius: 48% 44% 50% 45%;
+      transform: rotate(-7deg);
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      width: 13px;
+      height: 15px;
+      border: 3px solid currentColor;
+      border-bottom: 0;
+      border-radius: 12px 12px 0 0;
+      background: color-mix(in srgb, var(--sky-1) 65%, var(--sky-2));
+    }
+
+    .brand-mark::before { left: 3px; transform: rotate(-15deg); }
+    .brand-mark::after { right: 3px; transform: rotate(15deg); }
+
+    .brand-copy strong,
+    .brand-copy small { display: block; }
+    .brand-copy strong { font-size: 15px; letter-spacing: .07em; }
+    .brand-copy small { margin-top: 2px; color: var(--ink-soft); font-size: 10px; letter-spacing: .17em; text-transform: uppercase; }
+
+    .scene-gallery {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: 70% center;
+      transform: scale(1.055) translate3d(2%, 1.5%, 0);
+      transition: opacity .72s ease, transform 1.15s cubic-bezier(.18,.74,.18,1), filter .7s ease;
+    }
+
+    .scene.is-active { opacity: 1; transform: scale(1) translate3d(0,0,0); }
+    .scene svg { display: none; }
+
+    .scene[data-scene="guiyang"] { background-image: url('../assets/city-hero-final/guiyang.webp'); background-position: 68% center; }
+    .scene[data-scene="wuhan"] { background-image: url('../assets/city-hero-final/wuhan.webp'); background-position: 72% center; }
+    .scene[data-scene="nantong"] { background-image: url('../assets/city-hero-final/nantong.webp'); background-position: 70% center; }
+    .scene[data-scene="hangzhou"] { background-image: url('../assets/city-hero-final/hangzhou.webp'); background-position: 70% center; }
+    .scene[data-scene="jingdezhen"] { background-color: #d9e7e2; background-image: url('../assets/city-hero-final/jingdezhen.webp'); background-size: auto 92%; background-position: right center; }
+    .scene[data-scene="nanchang"] { background-color: #e6c58d; background-image: url('../assets/city-hero-final/nanchang.webp'); background-size: auto 92%; background-position: right center; }
+
+    .scene::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(247,250,239,.9) 0%, rgba(247,250,239,.62) 29%, rgba(247,250,239,.18) 48%, transparent 70%);
+    }
+
+    .scene .far { opacity: .33; }
+    .scene .middle { opacity: .54; }
+    .scene .near { opacity: .78; }
+
+    .copy {
+      position: absolute;
+      z-index: 12;
+      top: clamp(166px, 22vh, 220px);
+      left: clamp(24px, 5vw, 76px);
+      width: min(43vw, 620px);
+      transition: opacity .45s ease, transform .55s ease;
+    }
+
+    .chapter {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 13px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .15em;
+    }
+
+    .chapter::before {
+      content: "";
+      width: 28px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 4.6vw, 68px);
+      line-height: .98;
+      letter-spacing: -.065em;
+    }
+
+    .quest-link {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 100%;
+      text-decoration: none;
+      transition: color .22s ease;
+    }
+
+    .quest-link svg {
+      width: clamp(24px, 2.3vw, 32px);
+      height: clamp(24px, 2.3vw, 32px);
+      flex: 0 0 auto;
+      margin-bottom: 2px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: color .22s ease, transform .22s ease;
+    }
+
+    .quest-link:hover { color: var(--accent); }
+    .quest-link:hover svg { transform: translateX(7px); }
+    .quest-link.is-disabled { pointer-events: none; }
+    .quest-link.is-disabled svg { opacity: 0; }
+
+    .place-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 0;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+
+    .place-meta i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+
+    .map-stage {
+      position: relative;
+      z-index: 1;
+      isolation: isolate;
+      width: min(100%, 560px);
+      margin: clamp(14px, 2.2vh, 24px) 0 0 -18px;
+      aspect-ratio: 900 / 520;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .map-stage::before {
+      content: "";
+      position: absolute;
+      inset: 8% -3% 4%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(ellipse at 48% 50%, rgba(247,250,239,.46) 0%, rgba(247,250,239,.18) 50%, transparent 76%);
+      backdrop-filter: blur(0);
+      transition: opacity .36s ease, backdrop-filter .5s ease;
+    }
+
+    .map-stage:hover::before,
+    .map-stage:focus-within::before,
+    .map-stage.is-map-revealed::before {
+      opacity: 1;
+      backdrop-filter: blur(3px) saturate(.9);
+    }
+
+    .route-map { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 12px 24px rgba(21,60,82,.12)); }
+
+    .china-shape {
+      fill: rgba(247,250,239,.05);
+      stroke: rgba(255,255,255,.82);
+      stroke-width: 1.7;
+      opacity: 0;
+      filter: blur(2px);
+      vector-effect: non-scaling-stroke;
+      transition: opacity .34s ease, fill .45s ease, filter .48s ease;
+    }
+
+    .map-stage:hover .china-shape,
+    .map-stage:focus-within .china-shape,
+    .map-stage.is-map-revealed .china-shape {
+      fill: rgba(247,250,239,.12);
+      opacity: .9;
+      filter: drop-shadow(0 2px 5px rgba(21,60,82,.2));
+    }
+
+    .route-base,
+    .route-segment {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .route-base,
+    .route-thread { display: none; }
+
+    .route-segment {
+      stroke: transparent;
+      stroke-width: 8;
+      opacity: 0;
+      transition: stroke .45s ease, stroke-width .45s ease, opacity .45s ease;
+    }
+
+    .route-segment.is-done { opacity: 1; stroke-width: 2.4; filter: none; }
+    .route-segment.is-current { opacity: 1; stroke-width: 3.4; filter: none; }
+
+    .node-leader { display: none; }
+
+    .city-buttons { position: absolute; inset: 0; pointer-events: none; }
+
+    .city-node {
+      position: absolute;
+      z-index: 5;
+      left: var(--x);
+      top: var(--y);
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      transform: translate(-50%,-50%);
+      pointer-events: auto;
+    }
+
+    .node-disc {
+      position: absolute;
+      inset: 17px;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid rgba(21,60,82,.68);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--paper) 0 36%, rgba(255,253,243,.62) 38% 100%);
+      box-shadow: 0 0 0 5px rgba(255,255,255,.14), 0 8px 18px rgba(21,60,82,.1);
+      transition: color .25s ease, background .25s ease, border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+    }
+
+    .node-disc::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--ink);
+      transition: background .25s ease, box-shadow .25s ease;
+    }
+
+    .node-name {
+      position: absolute;
+      left: 50%;
+      top: calc(100% - 4px);
+      min-width: max-content;
+      transform: translateX(-50%);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-shadow: 0 1px 0 rgba(255,255,255,.8), 1px 0 0 rgba(255,255,255,.8), -1px 0 0 rgba(255,255,255,.8);
+    }
+
+    .city-node[data-label="top"] .node-name { top: auto; bottom: calc(100% - 2px); }
+    .city-node[data-label="left"] .node-name { top: 50%; left: auto; right: calc(100% - 3px); transform: translateY(-50%); }
+    .city-node[data-label="right"] .node-name { top: 50%; left: calc(100% - 3px); transform: translateY(-50%); }
+
+    .city-node.is-visited:not(.is-active):not(:hover):not(:focus-visible) .node-disc { opacity: .72; transform: scale(.72); }
+    .city-node.is-future:not(:hover):not(:focus-visible) .node-disc { opacity: .3; transform: scale(.5); }
+    .city-node.is-visited:not(.is-active) .node-name { opacity: .72; }
+    .city-node.is-future .node-name { opacity: .38; }
+
+    .city-node:hover .node-disc,
+    .city-node:focus-visible .node-disc,
+    .city-node.is-active .node-disc {
+      border-color: var(--paper);
+      background: rgba(255,253,243,.92);
+      transform: scale(1.15);
+      box-shadow: 0 0 0 6px var(--accent-soft), 0 0 18px rgba(255,255,255,.78);
+    }
+
+    .map-stage .city-node { width: 34px; height: 34px; }
+    .map-stage .node-disc { inset: 12px; }
+    .map-stage .node-name { font-size: 10px; }
+
+    .daily-compass {
+      --needle-angle: 0deg;
+      position: absolute;
+      z-index: 12;
+      right: 4%;
+      bottom: 8%;
+      display: grid;
+      width: 48px;
+      height: 56px;
+      place-items: start center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .compass-face {
+      position: relative;
+      display: block;
+      width: 42px;
+      height: 42px;
+      border: 1.5px solid rgba(21,60,82,.48);
+      border-radius: 50%;
+      background: rgba(255,253,243,.5);
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.18), 0 8px 22px rgba(21,60,82,.12);
+      backdrop-filter: blur(8px);
+      transition: transform .3s cubic-bezier(.2,.75,.2,1), background .3s ease, box-shadow .3s ease;
+    }
+
+    .compass-face::before,
+    .compass-face::after {
+      content: "";
+      position: absolute;
+      inset: 5px 19px;
+      border-radius: 2px;
+      background: rgba(21,60,82,.2);
+    }
+
+    .compass-face::after { transform: rotate(90deg); }
+
+    .compass-needle {
+      position: absolute;
+      z-index: 1;
+      top: 8px;
+      left: 19px;
+      width: 4px;
+      height: 26px;
+      border-radius: 4px;
+      background: linear-gradient(to bottom, var(--accent) 0 48%, var(--paper) 49% 100%);
+      box-shadow: 0 0 8px var(--accent-soft);
+      transform: rotate(var(--needle-angle));
+      transition: transform .72s cubic-bezier(.2,.78,.18,1);
+    }
+
+    .compass-needle::after {
+      content: "";
+      position: absolute;
+      top: 11px;
+      left: 0;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    .compass-word {
+      position: absolute;
+      top: 45px;
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .12em;
+      white-space: nowrap;
+    }
+
+    .daily-compass:hover .compass-face,
+    .daily-compass:focus-visible .compass-face {
+      background: rgba(255,253,243,.82);
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.25), 0 0 0 5px var(--accent-soft), 0 10px 24px rgba(21,60,82,.14);
+      transform: translateY(-2px);
+    }
+
+    .daily-compass.is-signalling .compass-face { animation: compass-signal .58s cubic-bezier(.2,.78,.18,1); }
+
+    @keyframes compass-signal {
+      0% { transform: scale(1); }
+      48% { transform: scale(1.13) rotate(4deg); box-shadow: 0 0 0 12px var(--accent-soft), 0 12px 30px rgba(21,60,82,.16); }
+      100% { transform: scale(1); }
+    }
+
+    .timeline {
+      position: absolute;
+      z-index: 40;
+      inset: 0 0 auto;
+      display: grid;
+      grid-template-columns: minmax(116px, 1fr) minmax(360px, 62vw) minmax(116px, 1fr);
+      align-items: center;
+      min-height: 118px;
+      padding: 12px clamp(18px, 3vw, 42px) 14px;
+      border-bottom: 1px solid rgba(255,255,255,.46);
+      background: linear-gradient(to bottom, rgba(255,255,255,.34), rgba(255,255,255,.08));
+      backdrop-filter: blur(19px);
+    }
+
+    .edge-jump {
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: .08em;
+      transition: color .2s ease, transform .2s ease;
+    }
+
+    .edge-jump:first-child { justify-self: start; text-align: left; }
+    .edge-jump:last-child { justify-self: end; text-align: right; }
+    .edge-jump:hover { color: var(--ink); transform: translateY(-2px); }
+
+    .time-carousel {
+      position: relative;
+      display: grid;
+      grid-template-columns: 42px minmax(0,1fr) 42px;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .time-viewport {
+      position: relative;
+      height: 78px;
+      min-width: 0;
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+      touch-action: pan-y;
+      cursor: grab;
+    }
+
+    .time-viewport:active { cursor: grabbing; }
+
+    .time-track {
+      --item-width: 108px;
+      --item-gap: 14px;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      display: flex;
+      gap: var(--item-gap);
+      align-items: center;
+      height: 78px;
+      transition: transform .52s cubic-bezier(.2,.75,.18,1);
+      will-change: transform;
+    }
+
+    .time-point {
+      position: relative;
+      display: flex;
+      width: var(--item-width);
+      height: 64px;
+      flex: 0 0 var(--item-width);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      cursor: pointer;
+      opacity: .38;
+      transform: none;
+      transition: opacity .26s ease, transform .38s ease, color .26s ease;
+    }
+
+    .time-point::before,
+    .time-point::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 18px;
+      height: 2px;
+      width: calc(var(--item-width) / 2 + var(--item-gap) / 2);
+      background: transparent;
+      transition: background .38s ease, opacity .38s ease;
+    }
+
+    .time-point::before { right: 50%; }
+    .time-point::after { left: 50%; }
+
+    .time-point:first-child::before,
+    .time-point:last-child::after { display: none; }
+
+    .time-point.is-past::before,
+    .time-point.is-past::after,
+    .time-point.is-selected::before {
+      background: linear-gradient(90deg, rgba(255,255,255,.28), rgba(255,255,255,.92));
+    }
+
+    .time-dot {
+      width: 9px;
+      height: 9px;
+      margin-bottom: 8px;
+      border: 2px solid rgba(21,60,82,.58);
+      border-radius: 50%;
+      background: var(--paper);
+      transition: width .3s ease, height .3s ease, border-color .3s ease, background .3s ease, box-shadow .3s ease;
+    }
+
+    .time-point strong { font-size: 13px; white-space: nowrap; }
+    .time-point small { margin-top: 3px; font-size: 10px; font-weight: 750; white-space: nowrap; }
+    .time-point.is-near { opacity: .68; transform: none; }
+
+    .time-point.is-selected {
+      color: var(--ink);
+      opacity: 1;
+      transform: none;
+    }
+
+    .time-point.is-selected .time-dot {
+      width: 16px;
+      height: 16px;
+      border: 4px solid var(--paper);
+      background: var(--accent);
+      box-shadow: 0 0 0 7px var(--accent-soft);
+    }
+
+    .step-arrow {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid rgba(21,60,82,.25);
+      border-radius: 50%;
+      background: rgba(255,255,255,.22);
+      cursor: pointer;
+      transition: color .2s ease, background .2s ease, transform .2s ease, opacity .2s ease;
+    }
+
+    .step-arrow:hover { color: var(--paper); background: var(--ink); transform: scale(1.06); }
+    .step-arrow:disabled { opacity: .2; cursor: default; transform: none; }
+    .step-arrow svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .detail-view {
+      position: relative;
+      min-height: 100svh;
+      padding: 28px clamp(24px, 6vw, 90px);
+      background:
+        radial-gradient(circle at 75% 20%, rgba(255,255,255,.6), transparent 24%),
+        linear-gradient(145deg, var(--sky-1), var(--sky-2) 62%, var(--sky-3));
+    }
+
+    .detail-view[hidden] { display: none; }
+
+    .detail-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .detail-back span { font-size: 22px; }
+
+    .detail-inner {
+      width: min(760px, 100%);
+      margin: clamp(90px, 18vh, 180px) auto 0;
+    }
+
+    .detail-date { color: var(--ink-soft); font-size: 13px; font-weight: 850; letter-spacing: .14em; }
+    .detail-inner h1 { margin-top: 14px; }
+    .detail-quest { max-width: 650px; margin: 22px 0 0; color: var(--accent); font-size: clamp(24px, 4vw, 48px); font-weight: 850; line-height: 1.2; }
+    .detail-note { max-width: 530px; margin: 34px 0 0; color: var(--ink-soft); font-size: 15px; line-height: 1.8; }
+
+    @media (max-width: 940px) {
+      .brand { top: 126px; }
+      .copy { top: 150px; width: min(54vw, 560px); }
+      .map-stage { width: 100%; }
+      .timeline { grid-template-columns: 105px minmax(300px,1fr) 105px; }
+    }
+
+    @media (max-width: 660px) {
+      .app, .home-view { min-height: max(760px, 100svh); }
+      .brand { top: 124px; left: 16px; }
+      .brand-mark { width: 36px; height: 36px; }
+      .brand-copy strong { font-size: 13px; }
+      .brand-copy small { display: none; }
+      .copy { top: 150px; left: 18px; width: calc(100% - 36px); }
+      .stage-label { margin-bottom: 8px; font-size: 10px; }
+      .chapter { margin-bottom: 4px; font-size: 11px; }
+      h1 { font-size: clamp(40px, 12vw, 58px); }
+      .quest-link { gap: 6px; }
+      .place-meta { margin-top: 13px; font-size: 12px; }
+      .map-stage { width: calc(100% + 8px); margin-top: 10px; margin-left: -12px; }
+      .scene { transform-origin: 70% 50%; }
+      .scene[data-scene] { background-position: 72% center; }
+      .scene[data-scene="jingdezhen"],
+      .scene[data-scene="nanchang"] { background-position: right center; background-size: auto 88%; }
+      .map-stage .city-node { width: 34px; height: 34px; }
+      .map-stage .node-disc { inset: 12px; }
+      .map-stage .node-name { font-size: 10px; }
+      .city-node[data-city="guiyang"] .node-name { top: 50%; right: auto; bottom: auto; left: calc(100% - 1px); transform: translateY(-50%); }
+      .daily-compass { right: 1%; bottom: 5%; transform: scale(.92); }
+      .timeline { grid-template-columns: 54px minmax(0,1fr) 54px; min-height: 112px; padding: 10px 8px 12px; }
+      .edge-jump { font-size: 0; letter-spacing: 0; }
+      .edge-jump:first-child,
+      .edge-jump:last-child { justify-self: center; text-align: center; }
+      .edge-jump::after { font-size: 11px; }
+      .edge-jump:first-child::after { content: "行前"; }
+      .edge-jump:last-child::after { content: "结束"; }
+      .time-carousel { grid-template-columns: 34px minmax(0,1fr) 34px; }
+      .step-arrow { width: 31px; height: 31px; }
+      .time-track { --item-width: 88px; --item-gap: 8px; }
+      .time-point strong { font-size: 12px; }
+      .time-point small { font-size: 9px; }
+    }
+
+    @media (max-height: 720px) and (min-width: 661px) {
+      .brand { top: 102px; }
+      .copy { top: 152px; }
+      .map-stage { width: min(92%, 500px); margin-top: 8px; }
+      .timeline { min-height: 100px; padding-block: 8px; }
+    }
+
+    /* Silhouette viewport: the photograph lives inside the complete China outline. */
+    .app {
+      background:
+        radial-gradient(circle at 76% 18%, rgba(255,255,255,.78), transparent 28%),
+        linear-gradient(145deg, #f7f4ec 0%, #eeeee7 56%, #e7efec 100%);
+    }
+
+    .app::before {
+      z-index: -1;
+      opacity: .2;
+      background-image: radial-gradient(rgba(21,60,82,.16) .7px, transparent .7px);
+      background-size: 22px 22px;
+      mask-image: linear-gradient(90deg, #000, transparent 44%, transparent 100%);
+    }
+
+    .scene-gallery { display: none; }
+
+    .copy {
+      top: auto;
+      right: clamp(24px, 4vw, 68px);
+      bottom: clamp(28px, 5vh, 62px);
+      left: auto;
+      z-index: 24;
+      width: min(40vw, 560px);
+      text-align: right;
+    }
+
+    .copy h1 { font-size: clamp(34px, 3.8vw, 58px); }
+    .quest-link { justify-content: flex-end; }
+    .place-meta { justify-content: flex-end; }
+
+    .map-stage {
+      position: absolute;
+      top: 50%;
+      left: calc(50% + 58px);
+      z-index: 10;
+      width: min(80vw, 1180px, calc((100svh - 36px) * 1.3158));
+      margin: 0;
+      aspect-ratio: 1000 / 1200;
+      transform: translate(-50%,-50%);
+    }
+
+    .map-stage::before { display: none; }
+
+    .route-map {
+      filter: drop-shadow(0 25px 45px rgba(21,60,82,.16));
+    }
+
+    .country-photo {
+      opacity: 0;
+      filter: saturate(.94) contrast(.98);
+      transform: scale(1.025);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity .72s ease, transform 1.12s cubic-bezier(.18,.74,.18,1);
+    }
+
+    .country-photo.is-active { opacity: 1; transform: scale(1); }
+
+    .country-window-wash {
+      fill: url(#countryWindowWash);
+      pointer-events: none;
+    }
+
+    .china-shape,
+    .map-stage:hover .china-shape,
+    .map-stage:focus-within .china-shape,
+    .map-stage.is-map-revealed .china-shape {
+      fill: transparent;
+      stroke: rgba(255,255,255,.96);
+      stroke-width: 2.2;
+      opacity: 1;
+      filter: drop-shadow(0 1px 2px rgba(21,60,82,.42)) drop-shadow(0 0 10px rgba(255,255,255,.42));
+    }
+
+    .city-node { pointer-events: none; }
+    .city-node .node-disc,
+    .city-node .node-name { pointer-events: auto; }
+    .map-stage .city-node { width: 30px; height: 30px; }
+    .map-stage .node-disc { inset: 11px; }
+    .map-stage .node-name {
+      color: var(--ink);
+      font-size: 10px;
+      text-shadow: 0 1px 1px rgba(255,255,255,.96), 1px 0 1px rgba(255,255,255,.96), -1px 0 1px rgba(255,255,255,.96), 0 -1px 1px rgba(255,255,255,.96);
+    }
+
+    .daily-compass { right: 3%; bottom: 6%; }
+
+    .timeline {
+      inset: 0 auto 0 0;
+      grid-template: 74px minmax(0, 1fr) 74px / 1fr;
+      width: 132px;
+      height: 100svh;
+      min-height: 0;
+      padding: 18px 12px;
+      border-right: 1px solid rgba(21,60,82,.12);
+      border-bottom: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,.72), rgba(255,255,255,.3));
+      backdrop-filter: blur(16px);
+    }
+
+    .edge-jump,
+    .edge-jump:first-child,
+    .edge-jump:last-child {
+      justify-self: center;
+      align-self: center;
+      text-align: center;
+      writing-mode: vertical-rl;
+      font-size: 11px;
+      letter-spacing: .12em;
+    }
+
+    .time-carousel {
+      grid-template: 38px minmax(0, 1fr) 38px / 1fr;
+      width: 100%;
+      height: 100%;
+      gap: 2px;
+    }
+
+    .time-viewport {
+      width: 100%;
+      height: 100%;
+      mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+      touch-action: pan-x;
+    }
+
+    .time-viewport::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: linear-gradient(transparent, rgba(21,60,82,.2) 13%, rgba(21,60,82,.2) 87%, transparent);
+      transform: translateX(-50%);
+    }
+
+    .time-track {
+      --item-height: 72px;
+      --item-gap: 8px;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: auto;
+      flex-direction: column;
+    }
+
+    .time-point {
+      width: 100%;
+      height: var(--item-height);
+      flex: 0 0 var(--item-height);
+    }
+
+    .time-point::before,
+    .time-point::after { display: none; }
+    .time-dot { z-index: 1; margin-bottom: 6px; }
+    .time-point strong { font-size: 12px; }
+    .time-point small { font-size: 9px; }
+
+    .step-arrow { justify-self: center; }
+    .step-arrow svg { transform: rotate(90deg); }
+
+    @media (max-width: 660px) {
+      .timeline {
+        grid-template-rows: 54px minmax(0,1fr) 54px;
+        width: 68px;
+        padding: 10px 6px;
+      }
+
+      .edge-jump,
+      .edge-jump:first-child,
+      .edge-jump:last-child {
+        font-size: 0;
+        writing-mode: horizontal-tb;
+      }
+
+      .edge-jump::after { font-size: 10px; letter-spacing: .08em; }
+      .edge-jump:first-child::after { content: "行前"; }
+      .edge-jump:last-child::after { content: "结束"; }
+      .time-carousel { grid-template-rows: 31px minmax(0,1fr) 31px; }
+      .step-arrow { width: 29px; height: 29px; }
+      .time-track { --item-height: 58px; --item-gap: 6px; }
+      .time-point strong { font-size: 11px; }
+      .time-point small { display: none; }
+      .time-point.is-selected .time-dot { width: 14px; height: 14px; }
+
+      .copy {
+        right: 18px;
+        bottom: 24px;
+        left: 82px;
+        width: auto;
+        text-align: left;
+      }
+
+      .copy h1 { font-size: clamp(34px, 10vw, 48px); }
+      .quest-link { justify-content: flex-start; }
+      .place-meta { justify-content: flex-start; }
+
+      .map-stage {
+        top: 42%;
+        left: calc(50% + 34px);
+        width: calc(100vw - 68px);
+        margin: 0;
+      }
+
+      .map-stage .city-node { width: 24px; height: 24px; }
+      .map-stage .node-disc { inset: 9px; }
+      .map-stage .node-name { font-size: 8px; }
+      .daily-compass { right: 1%; bottom: 2%; transform: scale(.8); }
+      .china-shape,
+      .map-stage:hover .china-shape,
+      .map-stage:focus-within .china-shape,
+      .map-stage.is-map-revealed .china-shape { stroke-width: 1.6; }
+    }
+
+    @media (max-height: 720px) and (min-width: 661px) {
+      .copy { top: auto; bottom: 24px; width: min(38vw, 480px); }
+      .map-stage { width: min(76vw, calc((100svh - 24px) * 1.3158)); margin: 0; }
+      .timeline { min-height: 0; padding-block: 10px; }
+    }
+
+    /* The date picker is a transparent floating index, not a rail. */
+    .copy {
+      top: clamp(26px, 4.5vh, 58px);
+      right: auto;
+      bottom: auto;
+      left: clamp(28px, 4.5vw, 72px);
+      width: min(39vw, 540px);
+      text-align: left;
+    }
+
+    .quest-link { justify-content: flex-start; }
+    .place-meta { justify-content: flex-start; }
+
+    .map-stage {
+      left: 50%;
+      width: min(76vw, 960px, calc((100svh - 24px) * .8333));
+    }
+
+    .route-map { overflow: hidden; }
+
+    .daily-compass { display: none; }
+
+    .timeline {
+      top: auto;
+      right: clamp(16px, 2.5vw, 38px);
+      bottom: clamp(18px, 3.5vh, 38px);
+      left: auto;
+      display: block;
+      width: 82px;
+      height: min(52vh, 420px);
+      min-height: 220px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      backdrop-filter: none;
+    }
+
+    .edge-jump { display: none; }
+
+    .time-carousel {
+      grid-template: 28px minmax(0,1fr) 28px / 1fr;
+      width: 100%;
+      height: 100%;
+      gap: 0;
+    }
+
+    .time-viewport { mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
+    .time-viewport::before { display: none; }
+
+    .time-track {
+      --item-height: 36px;
+      --item-gap: 2px;
+    }
+
+    .time-point {
+      flex-direction: row;
+      justify-content: flex-end;
+      gap: 6px;
+      padding-right: 4px;
+      color: rgba(21,60,82,.52);
+      text-shadow: 0 1px 2px rgba(255,255,255,.92);
+    }
+
+    .time-point strong { font-size: 11px; font-weight: 850; }
+    .time-point small { display: none; }
+
+    .time-dot {
+      display: none;
+      width: 4px;
+      height: 4px;
+      flex: 0 0 auto;
+      margin: 0;
+      border: 0;
+      background: var(--accent);
+    }
+
+    .time-point.is-selected .time-dot {
+      display: block;
+      width: 5px;
+      height: 5px;
+      border: 0;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .time-point.is-selected strong { font-size: 14px; }
+
+    .step-arrow {
+      width: 26px;
+      height: 26px;
+      border: 0;
+      background: transparent;
+      opacity: .6;
+    }
+
+    .step-arrow:hover {
+      color: var(--accent);
+      background: transparent;
+      transform: translateY(-1px);
+    }
+
+    .step-arrow svg { width: 15px; height: 15px; }
+
+    @media (max-width: 660px) {
+      .copy {
+        top: 22px;
+        right: 32vw;
+        bottom: auto;
+        left: 18px;
+        width: auto;
+        text-align: left;
+      }
+
+      .copy h1 { font-size: clamp(30px, 8.8vw, 42px); }
+      .place-meta { margin-top: 9px; font-size: 10px; }
+
+      .map-stage {
+        top: 44%;
+        left: 50%;
+        width: 112vw;
+      }
+
+      .timeline {
+        right: 8px;
+        bottom: 16px;
+        width: 64px;
+        height: min(36vh, 292px);
+        min-height: 238px;
+      }
+
+      .time-carousel { grid-template-rows: 25px minmax(0,1fr) 25px; }
+      .time-track { --item-height: 30px; --item-gap: 2px; }
+      .time-point strong { font-size: 10px; }
+      .time-point.is-selected strong { font-size: 13px; }
+      .step-arrow { width: 23px; height: 23px; }
+    }
+
+    @media (max-height: 720px) and (min-width: 661px) {
+      .copy { top: 22px; right: auto; bottom: auto; width: min(42vw, 470px); }
+      .map-stage { width: min(76vw, calc((100svh - 14px) * .8333)); }
+      .timeline { height: min(55vh, 360px); padding: 0; }
+    }
+
+    /* High-contrast exterior and wheel-style date selection. */
+    html, body { height: 100%; overflow: hidden; }
+    body { background: #0d2a3b; }
+
+    .app {
+      --ink: #fff9ec;
+      --ink-soft: rgba(255,249,236,.68);
+      height: 100svh;
+      min-height: 0;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(46,105,126,.34), transparent 30%),
+        radial-gradient(circle at 82% 86%, rgba(29,70,86,.26), transparent 34%),
+        #0d2a3b;
+    }
+
+    .home-view { height: 100svh; min-height: 0; overflow: hidden; }
+
+    .app::before {
+      opacity: .16;
+      background-image: radial-gradient(rgba(255,255,255,.32) .65px, transparent .65px);
+      mask-image: linear-gradient(#000, transparent 80%);
+    }
+
+    .copy {
+      display: flex;
+      flex-direction: column;
+      width: min(42vw, 580px);
+    }
+
+    .place-meta {
+      order: -1;
+      margin: 0 0 10px;
+      color: var(--ink-soft);
+      font-size: clamp(14px, 1.3vw, 18px);
+      font-weight: 850;
+      letter-spacing: .04em;
+    }
+
+    .copy h1 {
+      font-size: clamp(38px, 4.2vw, 64px);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+    }
+
+    .map-stage { width: min(80vw, 1010px, calc((100svh - 12px) * .8333)); }
+
+    .timeline {
+      width: 88px;
+      height: min(54vh, 440px);
+      min-height: 260px;
+    }
+
+    .time-carousel { display: block; height: 100%; }
+    .step-arrow { display: none; }
+
+    .time-viewport {
+      height: 100%;
+      mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+      cursor: ns-resize;
+    }
+
+    .time-viewport::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: 50%;
+      right: 0;
+      left: 0;
+      height: 44px;
+      border-top: 1px solid rgba(116,188,255,.72);
+      border-bottom: 1px solid rgba(116,188,255,.72);
+      background: linear-gradient(90deg, rgba(41,126,232,.12), rgba(53,145,255,.52));
+      opacity: 0;
+      transform: translateY(-50%);
+      transition: opacity 1.1s ease;
+      pointer-events: none;
+    }
+
+    .timeline.is-wheel-active .time-viewport::after {
+      opacity: 1;
+      transition-duration: .12s;
+    }
+
+    .time-track {
+      z-index: 1;
+      --item-height: 42px;
+      --item-gap: 0px;
+      transition: transform .28s cubic-bezier(.2,.75,.18,1);
+    }
+
+    .time-point {
+      justify-content: flex-end;
+      padding-right: 8px;
+      color: rgba(255,249,236,.56);
+      text-shadow: 0 1px 3px rgba(5,24,34,.72);
+    }
+
+    .time-point strong { font-size: 13px; font-weight: 850; }
+    .time-point.is-near { opacity: .72; }
+    .time-point.is-selected { color: #fff; }
+    .time-point.is-selected strong { font-size: 17px; }
+
+    .time-point.is-selected .time-dot {
+      width: 5px;
+      height: 5px;
+      background: #75b9ff;
+      box-shadow: 0 0 0 3px rgba(64,148,255,.22), 0 0 10px rgba(95,174,255,.68);
+    }
+
+    .map-stage .node-disc::after { background: var(--ink); }
+    .detail-view {
+      --ink: #153c52;
+      --ink-soft: rgba(21,60,82,.64);
+    }
+
+    @media (max-width: 660px) {
+      .app, .home-view { min-height: 0; }
+
+      .copy {
+        top: 22px;
+        right: 29vw;
+        left: 18px;
+        width: auto;
+      }
+
+      .place-meta { margin-bottom: 7px; font-size: 14px; }
+      .copy h1 { font-size: clamp(34px, 10vw, 46px); font-weight: 900; }
+
+      .map-stage {
+        top: 44%;
+        width: 118vw;
+      }
+
+      .timeline {
+        right: 7px;
+        bottom: 18px;
+        width: 76px;
+        height: min(39vh, 330px);
+        min-height: 272px;
+      }
+
+      .time-viewport::after { height: 42px; }
+      .time-track { --item-height: 42px; }
+      .time-point { padding-right: 7px; }
+      .time-point strong { font-size: 13px; }
+      .time-point.is-selected strong { font-size: 17px; }
+
+    }
+
+    /* Dawn warmth + lagoon clarity, re-tuned for each travel day. */
+    body { background: #5ccfc4; }
+
+    .app {
+      --ink: #075b68;
+      --ink-soft: rgba(7,91,104,.7);
+      --outer-1: #5bd8cf;
+      --outer-2: #b8efa0;
+      --outer-3: #ffe394;
+      --map-stroke: rgba(255,253,222,.96);
+      --route-color: rgba(255,253,222,.96);
+      --focus-dot: #ef5b67;
+      --fragment-empty: rgba(7,91,104,.36);
+      --fragment-fill: #ffb747;
+      --quest-rule: rgba(7,91,104,.22);
+      --ambient-one: rgba(255,248,166,.7);
+      --ambient-two: rgba(61,211,198,.34);
+      --quest-glow: rgba(255,244,166,.42);
+      background:
+        radial-gradient(ellipse at 78% 14%, var(--ambient-one), transparent 25%),
+        radial-gradient(ellipse at 16% 84%, var(--ambient-two), transparent 36%),
+        linear-gradient(150deg, var(--outer-1), var(--outer-2) 52%, var(--outer-3));
+      transition: background .85s ease, color .6s ease;
+    }
+
+    .app::before {
+      opacity: .13;
+      background-image: radial-gradient(color-mix(in srgb, var(--ink) 50%, transparent) .65px, transparent .65px);
+      transition: opacity .6s ease;
+    }
+
+    .home-view { position: relative; isolation: isolate; }
+
+    .home-view::before,
+    .home-view::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .home-view::before {
+      inset: -8%;
+      z-index: 0;
+      opacity: .54;
+      animation: ambient-drift 14s ease-in-out infinite alternate;
+    }
+
+    .home-view::after {
+      z-index: 20;
+      right: -11vw;
+      bottom: calc(var(--quest-bottom, 20px) - 8vw);
+      width: min(60vw, 500px);
+      height: min(42vw, 360px);
+      border-radius: 46% 54% 42% 58%;
+      background: radial-gradient(ellipse, var(--quest-glow), transparent 70%);
+      filter: blur(16px);
+      opacity: .66;
+      animation: ambient-breathe 5.2s ease-in-out infinite;
+    }
+
+    .app[data-moment="0810"] .home-view::before {
+      background: repeating-linear-gradient(90deg, transparent 0 38px, rgba(255,255,224,.15) 39px 40px), linear-gradient(18deg, transparent 55%, rgba(255,143,105,.14));
+    }
+
+    .app[data-moment="0811"] .home-view::before {
+      background: radial-gradient(circle at 18% 22%, rgba(255,255,223,.62) 0 2%, transparent 13%), radial-gradient(circle at 76% 74%, rgba(255,184,146,.2), transparent 26%);
+    }
+
+    .app[data-moment="0812"] .home-view::before {
+      background: repeating-linear-gradient(5deg, transparent 0 34px, rgba(255,255,228,.16) 35px 36px), radial-gradient(ellipse at 76% 18%, rgba(255,247,173,.38), transparent 25%);
+    }
+
+    .app[data-moment="0815"] .home-view::before {
+      background: repeating-linear-gradient(0deg, transparent 0 25px, rgba(255,255,234,.2) 26px 27px), radial-gradient(ellipse at 80% 17%, rgba(255,232,191,.42), transparent 24%);
+    }
+
+    .app[data-moment="0813"] .home-view::before {
+      background: radial-gradient(ellipse at 14% 24%, rgba(255,244,176,.52) 0 4%, transparent 17%), radial-gradient(ellipse at 76% 72%, rgba(80,177,123,.2), transparent 28%);
+    }
+
+    .app[data-moment="0814"] .home-view::before {
+      background: repeating-linear-gradient(18deg, transparent 0 48px, rgba(255,255,220,.16) 49px 51px), radial-gradient(ellipse at 82% 20%, rgba(255,221,129,.42), transparent 25%);
+    }
+
+    .app[data-moment="0816"] .home-view::before {
+      background: radial-gradient(ellipse at 20% 18%, rgba(255,251,223,.58), transparent 16%), repeating-linear-gradient(110deg, transparent 0 54px, rgba(45,126,182,.11) 55px 57px);
+    }
+
+    .app[data-moment="0817"] .home-view::before {
+      background: repeating-linear-gradient(0deg, transparent 0 38px, rgba(255,237,173,.16) 39px 41px), radial-gradient(ellipse at 80% 20%, rgba(255,205,106,.46), transparent 24%);
+    }
+
+    .app[data-moment="0818"] .home-view::before {
+      background-image: radial-gradient(circle at 14% 22%, rgba(255,246,184,.8) 0 1px, transparent 2px), radial-gradient(circle at 62% 16%, rgba(142,232,240,.75) 0 1px, transparent 2px), radial-gradient(circle at 88% 72%, rgba(255,176,142,.7) 0 1px, transparent 2px);
+      background-size: 128px 116px, 176px 154px, 146px 138px;
+    }
+
+    .app[data-moment="0819"] .home-view::before {
+      background: radial-gradient(ellipse at 16% 20%, rgba(255,255,228,.55) 0 8%, transparent 20%), radial-gradient(ellipse at 66% 70%, rgba(255,244,195,.28), transparent 27%);
+    }
+
+    @keyframes ambient-drift {
+      from { transform: translate3d(-1.2%, -.5%, 0) scale(1); }
+      to { transform: translate3d(1.2%, .7%, 0) scale(1.02); }
+    }
+
+    @keyframes ambient-breathe {
+      0%, 100% { opacity: .46; transform: scale(.96); }
+      50% { opacity: .72; transform: scale(1.025); }
+    }
+
+    .global-icon-strip {
+      position: absolute;
+      z-index: 46;
+      top: max(14px, env(safe-area-inset-top));
+      right: clamp(14px, 2.8vw, 38px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .global-icon {
+      position: relative;
+      display: flex;
+      width: auto;
+      min-width: 48px;
+      height: 48px;
+      padding: 9px 4px;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      opacity: .56;
+      transition: color .22s ease, opacity .22s ease, transform .22s ease;
+    }
+
+    .global-icon:hover,
+    .global-icon:focus-visible,
+    .global-icon.is-selected { opacity: 1; transform: translateY(-1px); }
+
+    .global-icon svg {
+      display: block;
+      width: 30px;
+      height: 30px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .global-count {
+      position: static;
+      display: block;
+      min-width: 0;
+      height: auto;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+      box-shadow: none;
+    }
+
+    .country-photo {
+      filter: saturate(1.07) contrast(1.08);
+      transform-box: view-box;
+      transform-origin: 50% 50%;
+    }
+
+    .china-shape,
+    .map-stage:hover .china-shape,
+    .map-stage:focus-within .china-shape,
+    .map-stage.is-map-revealed .china-shape {
+      stroke: var(--map-stroke);
+      filter: drop-shadow(0 1px 1px rgba(30,38,66,.28));
+    }
+
+    .time-viewport::after { display: none; }
+    .time-point {
+      z-index: 2;
+      color: rgba(18,54,75,.55);
+      text-shadow: 0 1px 1px rgba(255,246,218,.58);
+      pointer-events: auto;
+    }
+
+    .time-point.is-selected { color: #12364b; }
+    .time-point.is-selected .time-dot {
+      background: #bd614c;
+      box-shadow: 0 0 0 3px rgba(189,97,76,.16);
+    }
+
+    @media (max-width: 660px) {
+      .copy { right: 30vw; }
+      .map-stage {
+        top: 46.5%;
+        left: 44%;
+        width: 137vw;
+      }
+
+      .timeline {
+        right: 30px;
+        width: 80px;
+      }
+
+    }
+
+    /* The trip itself is the selector: date and route share one vertical wheel. */
+    .timeline {
+      top: var(--date-top, max(88px, env(safe-area-inset-top)));
+      right: auto;
+      bottom: auto;
+      left: clamp(20px, 3.5vw, 48px);
+      z-index: 32;
+      display: block;
+      width: min(36vw, 156px);
+      height: 172px;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      backdrop-filter: none;
+    }
+
+    .time-carousel { display: block; width: 100%; height: 100%; }
+    .step-arrow { display: none; }
+
+    .time-viewport {
+      width: 100%;
+      height: 100%;
+      mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+      cursor: ns-resize;
+      touch-action: pan-x;
+    }
+
+    .time-viewport::before,
+    .time-viewport::after { display: none; }
+
+    .timeline[data-edge="start"] .time-viewport {
+      mask-image: linear-gradient(#000 0%, #000 88%, transparent 100%);
+    }
+
+    .timeline[data-edge="end"] .time-viewport {
+      mask-image: linear-gradient(transparent 0%, #000 12%, #000 100%);
+    }
+
+    .time-track {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: auto;
+      --item-height: 28px;
+      --selected-height: 48px;
+      --item-gap: 0px;
+      flex-direction: column;
+      transition: transform .34s cubic-bezier(.2,.72,.18,1);
+    }
+
+    .time-point {
+      width: 100%;
+      height: var(--item-height);
+      flex: 0 0 var(--item-height);
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+      color: var(--ink-soft);
+      text-align: left;
+      text-shadow: 0 1px 2px rgba(255,255,235,.28);
+      opacity: .58;
+      transform: none;
+      transition: color .24s ease, opacity .24s ease;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    .time-point.is-near { opacity: .7; transform: none; }
+    .time-point.is-selected {
+      height: var(--selected-height);
+      flex-basis: var(--selected-height);
+      color: var(--ink);
+      opacity: 1;
+      transform: none;
+    }
+
+    .time-dot,
+    .time-point.is-selected .time-dot {
+      display: block;
+      width: 5px;
+      height: 5px;
+      flex: 0 0 5px;
+      margin: 0;
+      border: 0;
+      background: var(--focus-dot);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-dot) 22%, transparent), 0 0 14px color-mix(in srgb, var(--focus-dot) 50%, transparent);
+      opacity: 0;
+    }
+
+    .time-point.is-selected .time-dot { opacity: 1; }
+
+    .time-copy {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .time-point strong,
+    .time-point strong {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.08;
+      white-space: nowrap;
+    }
+
+    .time-point.is-selected strong { font-size: clamp(16px, 1.7vw, 18px); }
+
+    .time-point small {
+      display: none;
+      max-width: 100%;
+      margin: 0;
+      overflow: hidden;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.16;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    .time-point.is-selected small { display: block; opacity: 1; }
+
+    .route-segment,
+    .route-segment.is-done,
+    .route-segment.is-current {
+      stroke-width: 2.5;
+      stroke-dasharray: none;
+      filter: none;
+      animation: none;
+      transition: opacity .28s ease;
+    }
+
+    .route-map { overflow: visible; }
+
+    .node-disc {
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .node-disc::after {
+      width: 4px;
+      height: 4px;
+      background: rgba(255,238,206,.78);
+      box-shadow: none;
+    }
+
+    .city-node:hover .node-disc,
+    .city-node:focus-visible .node-disc,
+    .city-node.is-active .node-disc {
+      border: 0;
+      background: transparent;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .city-node.is-active .node-disc::after {
+      width: 7px;
+      height: 7px;
+      background: var(--focus-dot);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus-dot) 18%, transparent), 0 0 16px color-mix(in srgb, var(--focus-dot) 56%, transparent);
+    }
+
+    .city-node.is-active::before,
+    .city-node.is-active::after { display: none; }
+
+    .map-stage .node-name {
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 1px 2px rgba(12,56,68,.4), 0 0 3px rgba(255,255,230,.55);
+    }
+
+    .quest-dock {
+      position: absolute;
+      z-index: 31;
+      isolation: isolate;
+      top: auto;
+      right: clamp(18px, 3vw, 42px);
+      bottom: var(--quest-bottom, max(24px, calc(env(safe-area-inset-bottom) + 18px)));
+      width: min(36vw, 154px);
+      color: var(--ink);
+      text-align: left;
+      text-shadow: 0 1px 6px rgba(255,255,230,.26);
+    }
+
+    .quest-dock::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      inset: -22px -18px;
+      border-radius: 42% 58% 48% 52%;
+      background: radial-gradient(ellipse at 58% 52%, var(--quest-glow), transparent 72%);
+      filter: blur(9px);
+      animation: quest-breathe 4.2s ease-in-out infinite;
+    }
+
+    .app.is-awakening .quest-dock::before {
+      animation: portal-wake .82s cubic-bezier(.18,.78,.2,1), quest-breathe 4.2s .82s ease-in-out infinite;
+    }
+
+    .quest-beacon-preview {
+      display: none;
+      width: 82px;
+      height: 28px;
+      margin: 0 0 8px;
+      color: var(--ink);
+      opacity: .88;
+    }
+
+    .app.beacon-preview-enabled .quest-beacon-preview { display: block; }
+    .quest-beacon-preview svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+    .beacon-stroke,
+    .beacon-accent,
+    .beacon-soft {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .beacon-stroke { stroke: currentColor; stroke-width: 1.55; }
+    .beacon-soft { stroke: currentColor; stroke-width: 1.2; opacity: .38; }
+    .beacon-accent { stroke: var(--focus-dot); stroke-width: 2; }
+    .beacon-light { fill: var(--fragment-fill); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--fragment-fill) 65%, transparent)); }
+    .beacon-solid { fill: var(--focus-dot); }
+
+    .beacon-light,
+    .beacon-solid {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: beacon-breathe 3.4s ease-in-out infinite;
+    }
+
+    .beacon-delay-1 { animation-delay: .34s; }
+    .beacon-delay-2 { animation-delay: .68s; }
+
+    .app.is-awakening .beacon-stroke,
+    .app.is-awakening .beacon-accent {
+      stroke-dasharray: 120;
+      animation: beacon-draw .78s cubic-bezier(.2,.75,.2,1) both;
+    }
+
+    @keyframes beacon-draw {
+      from { stroke-dashoffset: 120; opacity: .2; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    @keyframes beacon-breathe {
+      0%, 100% { opacity: .56; transform: scale(.86); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .quest-dock h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.1vw, 28px);
+      font-weight: 900;
+      line-height: 1.14;
+      letter-spacing: -.04em;
+      text-wrap: balance;
+    }
+
+    .no-break { white-space: nowrap; }
+
+    .quest-pitch {
+      min-height: 2.7em;
+      margin: 8px 0 0;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: .02em;
+    }
+
+    .quest-pitch strong,
+    .quest-pitch span { display: block; }
+
+    .quest-pitch strong { color: var(--ink); font-size: 12px; }
+
+    .fragment-puzzle {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin: 0;
+    }
+
+    .fragment-piece {
+      display: block;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      color: var(--fragment-empty);
+    }
+
+    .fragment-piece svg { display: block; width: 100%; height: 100%; }
+
+    .fragment-piece path {
+      fill: color-mix(in srgb, var(--map-stroke) 10%, transparent);
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .fragment-piece.is-collected {
+      color: var(--ink);
+    }
+
+    .fragment-piece.is-collected path { fill: var(--fragment-fill); }
+
+    .quest-enter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--quest-rule);
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .quest-enter:hover { color: var(--ink); }
+    .quest-enter.is-disabled { opacity: .42; pointer-events: none; }
+
+    .quest-arrow {
+      width: 21px;
+      height: 21px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform .22s ease;
+    }
+
+    .quest-enter:hover .quest-arrow { transform: translateX(4px); }
+
+    @keyframes quest-breathe {
+      0%, 100% { opacity: .54; transform: scale(.96); }
+      50% { opacity: .92; transform: scale(1.035); }
+    }
+
+    @keyframes portal-wake {
+      0% { opacity: .25; transform: scale(.72); }
+      58% { opacity: 1; transform: scale(1.12); }
+      100% { opacity: .62; transform: scale(1); }
+    }
+
+    @media (max-width: 660px) {
+      .timeline {
+        top: var(--date-top, max(112px, env(safe-area-inset-top)));
+        left: 20px;
+        width: min(39vw, 150px);
+        height: 172px;
+        min-height: 0;
+      }
+
+      .time-track { --item-height: 28px; --selected-height: 48px; --item-gap: 0px; }
+      .time-point { gap: 7px; }
+      .time-point strong { font-size: 13px; }
+      .time-point.is-selected strong { font-size: clamp(16px, 4.6vw, 18px); }
+      .time-point small { font-size: 12px; }
+
+      .quest-dock {
+        top: auto;
+        right: 18px;
+        bottom: var(--quest-bottom, max(22px, calc(env(safe-area-inset-bottom) + 16px)));
+        width: min(37vw, 140px);
+      }
+
+      .quest-dock h1 { font-size: clamp(20px, 5.7vw, 23px); }
+      .quest-pitch { margin-top: 7px; }
+      .fragment-piece { width: 17px; height: 17px; }
+    }
+
+    /* Lower composition retained from the experiment; all other experiments are discarded. */
+    .map-stage {
+      top: 54.5%;
+      transform: translate(-50%, calc(-50% - var(--composition-lift, 0px)));
+    }
+
+    @media (max-width: 660px) {
+      .map-stage { top: 54%; }
+      .global-icon-strip { right: 12px; gap: 8px; }
+      .global-icon { width: auto; min-width: 48px; height: 48px; padding: 9px 3px; }
+      .global-icon svg { width: 30px; height: 30px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app" data-moment="0810">
+    <section class="home-view" id="homeView">
+      <nav class="global-icon-strip" aria-label="全程旅行记录">
+        <button class="global-icon" type="button" data-global-record="stamps" aria-label="旅光日章" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11H8.5A3.5 3.5 0 0 1 5 15.5Z"/><path d="M5 15.5A3.5 3.5 0 0 1 8.5 12H19M12 6.5l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2Z"/></svg>
+          <span class="global-count" id="globalStampCount">0×5</span>
+        </button>
+        <button class="global-icon" type="button" data-global-record="photos" aria-label="旅行照片" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h4l1.4-2h5.2l1.4 2h4v11H4Z"/><circle cx="12" cy="13" r="3.2"/></svg>
+          <span class="global-count" id="globalPhotoCount">0</span>
+        </button>
+        <button class="global-icon" type="button" data-global-record="voices" aria-label="旅行对话" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4M8.5 7v10M12 4v16M15.5 8v8M19 10v4"/></svg>
+          <span class="global-count" id="globalVoiceCount">0</span>
+        </button>
+      </nav>
+      <a class="brand" href="./index.html" aria-label="返回夏日环线首页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-copy"><strong>可乐和二宝</strong><small>summer loop · 2026</small></span>
+      </a>
+
+      <div class="scene-gallery" aria-hidden="true">
+        <div class="scene is-active" data-scene="guiyang">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gySky" x2="0" y2="1"><stop stop-color="#79d9e9"/><stop offset=".58" stop-color="#dff2cf"/><stop offset="1" stop-color="#ffe9a8"/></linearGradient>
+              <linearGradient id="gyHill" x2="0" y2="1"><stop stop-color="#68bea2"/><stop offset="1" stop-color="#2d8d81"/></linearGradient>
+              <filter id="gyBlur"><feGaussianBlur stdDeviation="18"/></filter>
+            </defs>
+            <rect width="1600" height="900" fill="url(#gySky)"/>
+            <circle cx="1240" cy="160" r="91" fill="#fff7c4" opacity=".74" filter="url(#gyBlur)"/>
+            <circle cx="1240" cy="160" r="54" fill="#ffe27c" opacity=".75"/>
+            <path class="far" d="M0 700 230 382l174 176 216-349 285 398 206-295 281 288 208 200H0Z" fill="#5bb69d"/>
+            <path class="middle" d="M0 779 305 451l174 215 192-257 240 288 195-208 294 290Z" fill="url(#gyHill)"/>
+            <g fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" opacity=".6" filter="url(#gyBlur)"><path d="M80 414q130-90 260 0"/><path d="M650 300q145-90 290 0"/></g>
+            <g class="near"><path d="M0 790q360-91 720-12t880-20v142H0Z" fill="#71c9ad"/><path d="M70 829c266-73 464-115 637-232 154-104 245-216 422-226" fill="none" stroke="#fff4cc" stroke-width="22" stroke-linecap="round"/><path d="M74 828c262-70 460-111 630-226 157-106 246-216 428-228" fill="none" stroke="#e75f54" stroke-width="7" stroke-dasharray="34 25" stroke-linecap="round"/></g>
+          </svg>
+        </div>
+
+        <div class="scene" data-scene="wuhan">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="whSky" x2="0" y2="1"><stop stop-color="#6bcfe7"/><stop offset=".55" stop-color="#ffd4a6"/><stop offset="1" stop-color="#f58b82"/></linearGradient>
+              <linearGradient id="whWater" x2="0" y2="1"><stop stop-color="#4db7ce"/><stop offset="1" stop-color="#2a819e"/></linearGradient>
+              <filter id="whBlur"><feGaussianBlur stdDeviation="16"/></filter>
+            </defs>
+            <rect width="1600" height="900" fill="url(#whSky)"/>
+            <circle cx="1250" cy="180" r="108" fill="#fff1a0" opacity=".48" filter="url(#whBlur)"/><circle cx="1250" cy="180" r="61" fill="#ffd56a" opacity=".85"/>
+            <path class="far" d="M0 522q230-48 460 0t460 0 460 0 220 0v378H0Z" fill="url(#whWater)"/>
+            <g class="near" fill="none" stroke="#fff" stroke-width="8" opacity=".7"><path d="M0 618q100-42 200 0t200 0 200 0 200 0 200 0 200 0 200 0"/><path d="M90 740q83-32 166 0t166 0 166 0 166 0 166 0 166 0"/></g>
+            <g class="near" fill="none" stroke="#be4f49" stroke-linecap="round" stroke-linejoin="round"><path d="M110 505h1320" stroke-width="24"/><path d="M258 500 450 155l191 345m322 0 190-345 191 345" stroke-width="18"/><path d="M393 258h824" stroke-width="13"/><path d="m449 156-70 102m774-102 70 102" stroke-width="11"/><path d="M130 527h1280" stroke="#fff4cf" stroke-width="10"/></g>
+            <g fill="#fff2c5" opacity=".85"><rect x="104" y="475" width="26" height="82" rx="6"/><rect x="1410" y="470" width="25" height="87" rx="6"/></g>
+          </svg>
+        </div>
+
+        <div class="scene" data-scene="nantong">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="ntSky" x2="0" y2="1"><stop stop-color="#67d5bd"/><stop offset=".6" stop-color="#d9f19e"/><stop offset="1" stop-color="#ffdd8b"/></linearGradient>
+              <filter id="ntBlur"><feGaussianBlur stdDeviation="22"/></filter>
+              <radialGradient id="ntGlow"><stop stop-color="#fffbd2"/><stop offset="1" stop-color="#fffbd2" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="1600" height="900" fill="url(#ntSky)"/>
+            <circle cx="1215" cy="174" r="155" fill="url(#ntGlow)"/>
+            <g class="far" fill="#2a9d6e"><path d="m0 750 180-570 184 570Z"/><path d="m235 760 160-485 164 485Z"/><path d="m1100 760 185-615 220 615Z"/><path d="m875 770 130-430 153 430Z"/></g>
+            <g class="middle" fill="#167a5f"><path d="m80 805 190-558 187 558Z"/><path d="m1220 815 145-480 173 480Z"/><path d="m930 820 135-386 144 386Z"/></g>
+            <g opacity=".74" filter="url(#ntBlur)" fill="#fff"><circle cx="340" cy="160" r="13"/><circle cx="552" cy="246" r="10"/><circle cx="1105" cy="278" r="12"/><circle cx="1375" cy="208" r="8"/></g>
+            <path class="near" d="M0 766q320-80 640 0t640 0 320-20v154H0Z" fill="#4fb985"/>
+            <g class="near" transform="translate(755 365)"><path d="M0 385c0-167 127-289 294-289s298 122 298 289v126H0Z" fill="#fff8dd" opacity=".92"/><path d="m68 160-53-159 145 105m281 18L578 0l-54 187" fill="#fff8dd"/><circle cx="198" cy="288" r="18" fill="#153c52"/><circle cx="397" cy="288" r="18" fill="#153c52"/><path d="M246 352q54 47 108 0" fill="none" stroke="#153c52" stroke-width="16" stroke-linecap="round"/><circle cx="198" cy="287" r="55" fill="url(#ntGlow)"/><circle cx="397" cy="287" r="55" fill="url(#ntGlow)"/></g>
+          </svg>
+        </div>
+
+        <div class="scene" data-scene="hangzhou">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="hzSky" x2="0" y2="1"><stop stop-color="#7fd9ea"/><stop offset=".54" stop-color="#f7d4cd"/><stop offset="1" stop-color="#f7afad"/></linearGradient>
+              <linearGradient id="hzWater" x2="0" y2="1"><stop stop-color="#63becd"/><stop offset="1" stop-color="#397f9d"/></linearGradient>
+              <filter id="hzBlur"><feGaussianBlur stdDeviation="18"/></filter>
+            </defs>
+            <rect width="1600" height="900" fill="url(#hzSky)"/>
+            <circle cx="1240" cy="160" r="104" fill="#fff8c9" opacity=".5" filter="url(#hzBlur)"/><circle cx="1240" cy="160" r="58" fill="#ffe17e"/>
+            <path class="far" d="M0 510q260-75 520 0t520 0 560-28v418H0Z" fill="url(#hzWater)"/>
+            <g class="middle" fill="#fff0c8" stroke="#d65d6f" stroke-width="10" stroke-linejoin="round"><path d="M260 554h324l-40-91H299Z"/><path d="M310 463h225l-36-83H347Z"/><path d="M371 380h96V198h-96Z"/><path d="m358 198 64-79 63 79Z"/></g>
+            <g class="near" fill="none" stroke="#fff" stroke-width="9" opacity=".68"><path d="M0 641q93-45 186 0t186 0 186 0 186 0 186 0 186 0 186 0"/><path d="M115 763q78-34 156 0t156 0 156 0 156 0 156 0 156 0"/></g>
+            <g class="near" transform="translate(1040 490)"><path d="M0 207c137-88 281-82 391 9-142 8-266 5-391-9Z" fill="#db567f"/><path d="M183 195C70 126 88 4 174 0c96-4 132 124 9 195Z" fill="#ff80a6"/><path d="M187 197C301 126 286 9 202 3c-93-7-133 116-15 194Z" fill="#f76d97"/></g>
+          </svg>
+        </div>
+
+        <div class="scene" data-scene="jingdezhen">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="jdSky" x2="0" y2="1"><stop stop-color="#65badc"/><stop offset=".58" stop-color="#d2e8df"/><stop offset="1" stop-color="#f1bb86"/></linearGradient>
+              <radialGradient id="kilnGlow"><stop stop-color="#ffd08a"/><stop offset=".45" stop-color="#f47756"/><stop offset="1" stop-color="#d64f46" stop-opacity="0"/></radialGradient>
+              <filter id="jdBlur"><feGaussianBlur stdDeviation="22"/></filter>
+            </defs>
+            <rect width="1600" height="900" fill="url(#jdSky)"/>
+            <circle cx="1240" cy="650" r="270" fill="url(#kilnGlow)" opacity=".75" filter="url(#jdBlur)"/>
+            <path class="far" d="M0 783V360c0-110 89-199 199-199h1202c110 0 199 89 199 199v423Z" fill="#d7735c" opacity=".48"/>
+            <path class="middle" d="M160 164h1190l119 160H44Z" fill="#b44c4d"/>
+            <path class="near" d="M744 847c82-194 105-349 66-494-26-96 19-197 124-221 121-28 211 73 183 191-40 163-12 333 85 524Z" fill="#fffaf0" stroke="#2e70aa" stroke-width="16"/>
+            <g class="near" fill="none" stroke="#2e70aa" stroke-width="15" stroke-linecap="round"><path d="M820 347q146-115 286 0M783 511q190-112 369 0M752 675q244-107 471 0"/><path d="M872 235c-76-124 30-157-8-235m160 227c92-111-21-163 35-227" stroke="#fff" opacity=".6"/></g>
+            <g class="near" fill="#2e70aa" opacity=".84"><circle cx="952" cy="417" r="24"/><path d="m930 430-75 88 111-36Zm42 0 75 88-111-36Z"/></g>
+          </svg>
+        </div>
+
+        <div class="scene" data-scene="nanchang">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="ncSky" x2="0" y2="1"><stop stop-color="#55c6df"/><stop offset=".5" stop-color="#f5c77f"/><stop offset="1" stop-color="#e76a6d"/></linearGradient>
+              <filter id="ncBlur"><feGaussianBlur stdDeviation="20"/></filter>
+            </defs>
+            <rect width="1600" height="900" fill="url(#ncSky)"/>
+            <circle cx="1220" cy="160" r="116" fill="#ffe88f" opacity=".48" filter="url(#ncBlur)"/><circle cx="1220" cy="160" r="60" fill="#ffd463"/>
+            <path class="far" d="M0 596q290-72 580 0t580 0 440-16v320H0Z" fill="#42aaba"/>
+            <g class="middle" fill="#fff0bd" stroke="#c94c48" stroke-width="12" stroke-linejoin="round"><path d="M255 620h500V306H255Z"/><path d="M194 306h622l-102-108H296Z"/><path d="M327 198h356L609 99H397Z"/><path d="M438 99h135V0H438Z"/></g>
+            <g class="near" fill="#c94c48"><rect x="316" y="364" width="58" height="74"/><rect x="463" y="364" width="58" height="74"/><rect x="610" y="364" width="58" height="74"/><rect x="316" y="486" width="58" height="74"/><rect x="610" y="486" width="58" height="74"/></g>
+            <g class="near" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"><path d="M875 622q38-250 76 0m-15 0q79-359 149 0m-50 0q96-231 181 0m-18 0q83-143 143 0"/><path d="M0 711q100-46 200 0t200 0 200 0 200 0 200 0 200 0 200 0" opacity=".55"/></g>
+          </svg>
+        </div>
+      </div>
+
+      <section class="map-stage" id="mapStage" aria-label="中国东部地图照片视窗，以及贵阳、武汉、南通、杭州、景德镇、南昌、贵阳的真实地理路线">
+          <svg class="route-map" id="routeMap" viewBox="0 0 1000 1200" role="img" aria-labelledby="routeTitle routeDesc">
+            <title id="routeTitle">可乐和二宝的中国旅行路线</title>
+            <desc id="routeDesc">中国主体轮廓作为纵向照片视窗，并保留贵阳至杭州的完整路线。</desc>
+            <defs>
+              <filter id="routeGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="doneGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="dotGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <linearGradient id="countryWindowWash" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" style="stop-color:var(--map-stroke)" stop-opacity=".12"/>
+                <stop offset=".52" style="stop-color:var(--map-stroke)" stop-opacity=".015"/>
+                <stop offset="1" style="stop-color:var(--ink)" stop-opacity=".13"/>
+              </linearGradient>
+              <clipPath id="chinaWindowClip"><path id="chinaClipShape"></path></clipPath>
+            </defs>
+            <g id="countryPhotoLayer" clip-path="url(#chinaWindowClip)"></g>
+            <g clip-path="url(#chinaWindowClip)"><rect class="country-window-wash" width="1000" height="1200"></rect></g>
+            <g id="countryLayer"></g>
+            <g id="routeLayer"></g>
+            <g id="leaderLayer"></g>
+          </svg>
+          <div class="city-buttons" id="cityButtons"></div>
+      </section>
+
+      <section class="quest-dock" id="questDock" aria-live="polite">
+        <div class="quest-beacon-preview" id="questBeacon" aria-hidden="true">
+          <svg viewBox="0 0 88 28" preserveAspectRatio="xMinYMid meet">
+            <g id="questBeaconArt"></g>
+          </svg>
+        </div>
+        <h1 id="questTitle">穿过<span class="no-break">长江</span>到武汉</h1>
+        <p class="quest-pitch" id="questPitch">桥塔与钢梁里，藏着今天的观察线索</p>
+        <a class="quest-enter detail-link" id="questLink" href="./index.html">
+          <span class="fragment-puzzle" id="fragmentPuzzle" role="img" aria-label="已获得0枚碎片，共5枚">
+            <span class="fragment-piece" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 1 1 4 0h6v6a2 2 0 1 1 0 4v6h-6a2 2 0 1 1-4 0H4v-6a2 2 0 1 1 0-4V4h6Z"/></svg></span>
+            <span class="fragment-piece" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 1 1 4 0h6v6a2 2 0 1 1 0 4v6h-6a2 2 0 1 1-4 0H4v-6a2 2 0 1 1 0-4V4h6Z"/></svg></span>
+            <span class="fragment-piece" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 1 1 4 0h6v6a2 2 0 1 1 0 4v6h-6a2 2 0 1 1-4 0H4v-6a2 2 0 1 1 0-4V4h6Z"/></svg></span>
+            <span class="fragment-piece" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 1 1 4 0h6v6a2 2 0 1 1 0 4v6h-6a2 2 0 1 1-4 0H4v-6a2 2 0 1 1 0-4V4h6Z"/></svg></span>
+            <span class="fragment-piece" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 1 1 4 0h6v6a2 2 0 1 1 0 4v6h-6a2 2 0 1 1-4 0H4v-6a2 2 0 1 1 0-4V4h6Z"/></svg></span>
+          </span>
+          <svg class="quest-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M14 6l6 6-6 6"/></svg>
+        </a>
+      </section>
+
+      <nav class="timeline" aria-label="选择旅行日期">
+        <div class="time-carousel">
+          <button class="step-arrow" id="prevDay" type="button" aria-label="上一个日期"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <div class="time-viewport" id="timeViewport">
+            <div class="time-track" id="timeTrack"></div>
+          </div>
+          <button class="step-arrow" id="nextDay" type="button" aria-label="下一个日期"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </nav>
+
+    </section>
+
+    <section class="detail-view" id="detailView" hidden>
+      <a class="detail-back" href="./index.html"><span aria-hidden="true">←</span>返回旅程地图</a>
+      <div class="detail-inner">
+        <p class="detail-date" id="detailDate"></p>
+        <h1 id="detailCity"></h1>
+        <p class="detail-quest" id="detailQuest"></p>
+        <p class="detail-note">这一天的完整手绘行程卡将在下一轮接入。当前入口已可正常打开，不会再跳到无法访问的地址。</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const states = [
+      { key:'0810', label:'8月10日', short:'8.10', sub:'武汉', city:'贵阳 → 武汉', cityKey:'wuhan', scene:'wuhan', quest:'穿过长江到武汉', fragments:0, progress:0, current:0, nodes:['guiyang','wuhan'], detail:'2026-08-10' },
+      { key:'0811', label:'8月11日', short:'8.11', sub:'武汉', city:'武汉', cityKey:'wuhan', scene:'wuhan', quest:'找到家里的故事', fragments:0, progress:1, nodes:['wuhan'], detail:'2026-08-11' },
+      { key:'0812', label:'8月12日', short:'8.12', sub:'南通', city:'武汉 → 南通', cityKey:'nantong', scene:'nantong', quest:'第一次走进南通', fragments:0, progress:1, current:1, nodes:['wuhan','nantong'], detail:'nantong-12' },
+      { key:'0813', label:'8月13日', short:'8.13', sub:'南通', city:'南通', cityKey:'nantong', scene:'nantong', quest:'找到夜行动物', fragments:0, progress:2, nodes:['nantong'], detail:'nantong-13' },
+      { key:'0814', label:'8月14日', short:'8.14', sub:'去杭州', city:'南通 → 杭州', cityKey:'hangzhou', scene:'hangzhou', quest:'从南通转场杭州', fragments:0, progress:2, current:2, nodes:['nantong','hangzhou'], detail:'nantong-14' },
+      { key:'0815', label:'8月15日', short:'8.15', sub:'杭州', city:'杭州', cityKey:'hangzhou', scene:'hangzhou', quest:'走过西湖与新城', fragments:0, progress:3, nodes:['hangzhou'], detail:'2026-08-15' },
+      { key:'0816', label:'8月16日', short:'8.16', sub:'景德镇', city:'杭州 → 景德镇', cityKey:'jingdezhen', scene:'jingdezhen', quest:'到景德镇认识瓷器', fragments:0, progress:3, current:3, nodes:['hangzhou','jingdezhen'], detail:'2026-08-16' },
+      { key:'0817', label:'8月17日', short:'8.17', sub:'去南昌', city:'景德镇 → 南昌', cityKey:'nanchang', scene:'nanchang', quest:'登上滕王阁', fragments:0, progress:4, current:4, nodes:['jingdezhen','nanchang'], detail:'2026-08-17' },
+      { key:'0818', label:'8月18日', short:'8.18', sub:'南昌', city:'南昌', cityKey:'nanchang', scene:'nanchang', quest:'完成南昌夜行', fragments:0, progress:5, nodes:['nanchang'], detail:'2026-08-18' },
+      { key:'0819', label:'8月19日', short:'8.19', sub:'回贵阳', city:'南昌 → 贵阳', cityKey:'guiyang', scene:'guiyang', quest:'回到贵阳', fragments:0, progress:5, current:5, nodes:['nanchang','guiyang'], detail:'2026-08-19' }
+    ];
+
+    const palettes = {
+      guiyang:['#82dce7','#dcf3c9','#fff0b1','#ff6558'],
+      wuhan:['#6ed1e7','#f6d7b2','#ef8c83','#ed5c50'],
+      nantong:['#69d6bc','#d9f19c','#ffdf8d','#f16550'],
+      hangzhou:['#80d9ea','#f5d3d0','#f3aeb0','#f05f88'],
+      jingdezhen:['#68bcdd','#d4e9e0','#efbb87','#2f76ad'],
+      nanchang:['#58c8df','#f3c77e','#e87872','#df544a']
+    };
+
+    const dailyThemes = {
+      '0810': { colors:['#ff9874','#ffd17f','#65d1cd'], ink:'#0a5968', soft:'rgba(10,89,104,.72)', focus:'#ea5260', fragment:'#ffbf4c', ambientOne:'rgba(255,244,156,.76)', ambientTwo:'rgba(61,202,198,.32)', glow:'rgba(255,235,137,.48)' },
+      '0811': { colors:['#ffb087','#ffe09e','#92d8b2'], ink:'#70412f', soft:'rgba(112,65,47,.7)', focus:'#e65b50', fragment:'#f5ae43', ambientOne:'rgba(255,244,187,.76)', ambientTwo:'rgba(241,138,111,.25)', glow:'rgba(255,225,145,.46)' },
+      '0812': { colors:['#5bd1c3','#bce893','#ffd681'], ink:'#075f65', soft:'rgba(7,95,101,.7)', focus:'#ef625b', fragment:'#ffb942', ambientOne:'rgba(255,241,151,.66)', ambientTwo:'rgba(40,190,181,.3)', glow:'rgba(239,255,181,.42)' },
+      '0813': { colors:['#ff9d6e','#ffd67d','#78c795'], ink:'#245d48', soft:'rgba(36,93,72,.7)', focus:'#e9564c', fragment:'#f6b640', ambientOne:'rgba(255,237,154,.72)', ambientTwo:'rgba(57,159,108,.28)', glow:'rgba(255,222,126,.46)' },
+      '0814': { colors:['#ff9b72','#ffd17a','#6cced1'], ink:'#095d6a', soft:'rgba(9,93,106,.7)', focus:'#ed5359', fragment:'#ffb84b', ambientOne:'rgba(255,236,144,.72)', ambientTwo:'rgba(63,194,200,.28)', glow:'rgba(255,224,131,.44)' },
+      '0815': { colors:['#64d1d3','#ffd98b','#f2a8c2'], ink:'#135c72', soft:'rgba(19,92,114,.7)', focus:'#e85a82', fragment:'#ffc24e', ambientOne:'rgba(255,241,166,.74)', ambientTwo:'rgba(69,191,202,.3)', glow:'rgba(255,230,154,.45)' },
+      '0816': { colors:['#70c8dc','#d5edbf','#ffb66b'], ink:'#8b3f2f', soft:'rgba(139,63,47,.72)', focus:'#d9523e', fragment:'#f3ad43', ambientOne:'rgba(255,244,189,.7)', ambientTwo:'rgba(72,160,203,.25)', glow:'rgba(255,196,111,.44)' },
+      '0817': { colors:['#f58a66','#ffc568','#84d0b8'], ink:'#77362f', soft:'rgba(119,54,47,.7)', focus:'#dc403c', fragment:'#f5b13f', ambientOne:'rgba(255,226,123,.72)', ambientTwo:'rgba(222,79,69,.22)', glow:'rgba(255,210,111,.46)' },
+      '0818': { colors:['#426fc2','#48b7c1','#f19875'], ink:'#fff3c4', soft:'rgba(255,243,196,.76)', focus:'#ff766d', fragment:'#ffcf58', ambientOne:'rgba(121,225,235,.34)', ambientTwo:'rgba(244,116,128,.24)', glow:'rgba(115,223,232,.34)' },
+      '0819': { colors:['#65cfb7','#c7e894','#ffe09f'], ink:'#7a3b32', soft:'rgba(122,59,50,.72)', focus:'#ed6257', fragment:'#ffba45', ambientOne:'rgba(255,247,185,.76)', ambientTwo:'rgba(79,185,149,.28)', glow:'rgba(255,235,159,.44)' }
+    };
+
+    const questPitches = {
+      '0810': { clue:'桥塔与钢梁里，藏着今天的观察线索', action:'看桥 · 听江 · 找线索', scene:'<strong>长江大桥</strong><span>江城第一站</span>' },
+      '0811': { clue:'从一句旧话里，找到家里的时间线', action:'问一问 · 听一听 · 记一句', scene:'<strong>家里的故事</strong><span>武汉旧时光</span>' },
+      '0812': { clue:'从江畔与老街，认识南通的第一面', action:'认方向 · 看街巷 · 留印象', scene:'<strong>南通初见</strong><span>江海交汇的城市</span>' },
+      '0813': { clue:'夜色里，谁的眼睛最先亮起来', action:'找脚印 · 听叫声 · 认动物', scene:'<strong>森林夜探</strong><span>夜行动物伙伴</span>' },
+      '0814': { clue:'今天的线索，藏在两座城之间', action:'看站牌 · 认车次 · 完成转场', scene:'<strong>南通至杭州</strong><span>跨城移动日</span>' },
+      '0815': { clue:'一边是西湖，一边是正在生长的新城', action:'看水色 · 找天际线 · 画对比', scene:'<strong>西湖与新城</strong><span>两种城市表情</span>' },
+      '0816': { clue:'泥土、火与蓝色纹样，会变成什么', action:'看拉坯 · 找纹样 · 认窑火', scene:'<strong>景德镇瓷器</strong><span>青花纹样</span>' },
+      '0817': { clue:'登上高处，重新辨认一座城', action:'登楼 · 找江面 · 认方向', scene:'<strong>滕王阁</strong><span>赣江与城市</span>' },
+      '0818': { clue:'天黑以后，城市换上了另一套颜色', action:'找灯影 · 听夜声 · 记三色', scene:'<strong>南昌夜行</strong><span>赣江夜色</span>' },
+      '0819': { clue:'最后一段路，把整个环线重新拼在一起', action:'找起点 · 连路线 · 完成闭环', scene:'<strong>回到贵阳</strong><span>夏日环线完成</span>' }
+    };
+
+    const questBeaconArt = {
+      wuhan: `<path class="beacon-soft" d="M4 23H84"/><path class="beacon-stroke" d="M10 23Q44 2 78 23M23 16v7M44 8v15M65 16v7"/><circle class="beacon-light" cx="23" cy="16" r="2"/><circle class="beacon-light beacon-delay-1" cx="44" cy="8" r="2"/><circle class="beacon-light beacon-delay-2" cx="65" cy="16" r="2"/>`,
+      nantong: `<path class="beacon-soft" d="M7 24C28 19 49 11 80 5"/><ellipse class="beacon-solid" cx="22" cy="19" rx="3" ry="4.5"/><circle class="beacon-solid" cx="17" cy="14" r="1.2"/><circle class="beacon-solid" cx="20" cy="12.5" r="1.1"/><circle class="beacon-solid" cx="23" cy="12.3" r="1"/><ellipse class="beacon-solid beacon-delay-1" cx="50" cy="11" rx="3" ry="4.5"/><circle class="beacon-solid beacon-delay-1" cx="45" cy="6" r="1.2"/><circle class="beacon-solid beacon-delay-1" cx="48" cy="4.7" r="1.1"/><circle class="beacon-solid beacon-delay-1" cx="51" cy="4.6" r="1"/>`,
+      hangzhou: `<path class="beacon-stroke" d="M4 9C14 3 23 15 34 9s20-6 30 0 15 3 20 0M4 17c10-6 19 6 30 0s20-6 30 0 15 3 20 0"/><path class="beacon-accent" d="M17 23c9-4 18 4 27 0s18-4 27 0"/>`,
+      jingdezhen: `<path class="beacon-stroke" d="M5 20C22 8 39 8 58 15c8 3 15 3 25-2"/><path class="beacon-soft" d="M8 24c20-7 39-6 58 0"/><path class="beacon-accent" d="M65 20c0-5 6-6 5-12 5 4 8 8 5 13"/><circle class="beacon-light" cx="72" cy="22" r="2.2"/>`,
+      nanchang: `<path class="beacon-soft" d="M8 24H80"/><path class="beacon-stroke" d="M16 24V14h56v10M22 14l-8-5h60l-8 5M28 9l-6-5h44l-6 5M35 4V1h18v3"/><circle class="beacon-light" cx="29" cy="19" r="1.6"/><circle class="beacon-light beacon-delay-1" cx="44" cy="19" r="1.6"/><circle class="beacon-light beacon-delay-2" cx="59" cy="19" r="1.6"/>`,
+      guiyang: `<path class="beacon-stroke" d="M5 14c5-7 14-7 19-2 4-8 17-8 21 1 7-4 17 0 18 7H5c-3-2-2-5 0-6Z"/><path class="beacon-soft" d="M8 24H82"/><path class="beacon-accent" d="M20 24h48"/><rect class="beacon-solid" x="57" y="20.8" width="11" height="5" rx="2.5"/>`
+    };
+
+    const cityIndex = { guiyang:0, wuhan:0, nantong:2, hangzhou:4, jingdezhen:6, nanchang:7 };
+    const geoCities = [
+      { key:'guiyang', name:'贵阳', coords:[106.7135,26.5783], label:'left' },
+      { key:'wuhan', name:'武汉', coords:[114.3054,30.5928], label:'left' },
+      { key:'nantong', name:'南通', coords:[120.8943,31.9802], label:'top' },
+      { key:'hangzhou', name:'杭州', coords:[120.1551,30.2741], label:'right' },
+      { key:'jingdezhen', name:'景德镇', coords:[117.1784,29.2687], label:'right' },
+      { key:'nanchang', name:'南昌', coords:[115.8579,28.6829], label:'left' }
+    ];
+    const fallbackPoints = { guiyang:[206,930], wuhan:[391,790], nantong:[552,744], hangzhou:[534,798], jingdezhen:[462,824], nanchang:[429,842] };
+    const cityPhotoUrls = {
+      guiyang:'../assets/city-hero-final/guiyang.webp',
+      wuhan:'../assets/city-hero-final/wuhan.webp',
+      nantong:'../assets/city-hero-final/nantong.webp',
+      hangzhou:'../assets/city-hero-final/hangzhou.webp',
+      jingdezhen:'../assets/city-hero-final/jingdezhen.webp',
+      nanchang:'../assets/city-hero-final/nanchang.webp'
+    };
+    const PHOTO_LAYOUT_KEY = 'summer-loop-photo-layout-v1';
+    let photoLayouts = {};
+    try { photoLayouts = JSON.parse(localStorage.getItem(PHOTO_LAYOUT_KEY) || '{}') || {}; } catch (_) { photoLayouts = {}; }
+    Object.keys(cityPhotoUrls).forEach(scene => {
+      photoLayouts[scene] = Object.assign({ x:0, y:0, scale:1 }, photoLayouts[scene] || {});
+    });
+    const app = document.getElementById('app');
+    const homeView = document.getElementById('homeView');
+    const mapStage = document.getElementById('mapStage');
+    const detailView = document.getElementById('detailView');
+    const track = document.getElementById('timeTrack');
+    const viewport = document.getElementById('timeViewport');
+    const timeline = document.querySelector('.timeline');
+    const prev = document.getElementById('prevDay');
+    const next = document.getElementById('nextDay');
+    const detailLinks = [...document.querySelectorAll('.detail-link')];
+    const cityButtons = document.getElementById('cityButtons');
+    const countryPhotoLayer = document.getElementById('countryPhotoLayer');
+    const countryLayer = document.getElementById('countryLayer');
+    const routeLayer = document.getElementById('routeLayer');
+    const leaderLayer = document.getElementById('leaderLayer');
+    const questPitch = document.getElementById('questPitch');
+    const fragmentPuzzle = document.getElementById('fragmentPuzzle');
+    const questBeaconArtNode = document.getElementById('questBeaconArt');
+    let committedIndex = 0;
+    let renderedIndex = 0;
+    let dragStart = null;
+    let dragMoved = false;
+    let wheelLocked = false;
+    let activeProjection = null;
+    // Preview gate: switch to false to restore the pre-beacon quest layout.
+    const QUEST_BEACON_PREVIEW = true;
+    app.classList.toggle('beacon-preview-enabled',QUEST_BEACON_PREVIEW);
+    const query = new URLSearchParams(location.search);
+    const GLOBAL_RECORD_KEY = 'summer-loop-global-record-v1';
+
+    function updateGlobalRecordCounts() {
+      let record = { stamps:0, photos:0, voices:0 };
+      try { record = Object.assign(record,JSON.parse(localStorage.getItem(GLOBAL_RECORD_KEY) || '{}') || {}); } catch (_) {}
+      const values = {
+        stamps:Math.max(0,Math.min(10,Number(record.stamps) || 0)),
+        photos:Math.max(0,Math.min(99,Number(record.photos) || 0)),
+        voices:Math.max(0,Math.min(99,Number(record.voices) || 0))
+      };
+      document.getElementById('globalStampCount').textContent = `${values.stamps}×5`;
+      document.getElementById('globalPhotoCount').textContent = values.photos;
+      document.getElementById('globalVoiceCount').textContent = values.voices;
+      document.querySelector('[data-global-record="stamps"]').setAttribute('aria-label',`旅光日章，${values.stamps}枚`);
+      document.querySelector('[data-global-record="photos"]').setAttribute('aria-label',`旅行照片，${values.photos}张`);
+      document.querySelector('[data-global-record="voices"]').setAttribute('aria-label',`旅行对话，${values.voices}条`);
+    }
+
+    function detailUrl(state) {
+      if (!state.detail) return './index.html';
+      if (state.detail.startsWith('nantong-')) return `../02-day-journey/route-map-nine-day-backgrounds.html?date=2026-08-${state.detail.split('-')[1]}&state=pretrip&from=map-home`;
+      return `./index.html?detail=${state.detail}`;
+    }
+
+    function buildTimeline() {
+      states.forEach((state, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'time-point';
+        button.dataset.index = index;
+        const routeLabel = state.city.replace(' → ','至');
+        button.setAttribute('aria-label', `${state.label}，${routeLabel}`);
+        button.innerHTML = `<span class="time-dot" aria-hidden="true"></span><span class="time-copy"><strong>${state.label}</strong><small>${routeLabel}</small></span>`;
+        button.addEventListener('click', event => {
+          if (dragMoved) { event.preventDefault(); return; }
+          select(index, true);
+        });
+        track.append(button);
+      });
+    }
+
+    function questTitleMarkup(title) {
+      return title.replace(/长江|景德镇|滕王阁|西湖/g, '<span class="no-break">$&</span>');
+    }
+
+    function updateFragments(value) {
+      const collected = Math.max(0,Math.min(5,Number(value) || 0));
+      fragmentPuzzle.setAttribute('aria-label',`已获得${collected}枚碎片，共5枚`);
+      fragmentPuzzle.querySelectorAll('.fragment-piece').forEach((piece,index) => {
+        piece.classList.toggle('is-collected',index < collected);
+      });
+    }
+
+    function renderQuestPitch(state) {
+      const pitches = questPitches[state.key] || questPitches['0810'];
+      questPitch.textContent = pitches.action;
+    }
+
+    function setPalette(scene, moment) {
+      const [one,two,three,accent] = palettes[scene];
+      const dailyTheme = dailyThemes[moment] || dailyThemes['0810'];
+      const [outerOne,outerTwo,outerThree] = dailyTheme.colors;
+      app.style.setProperty('--sky-1', one);
+      app.style.setProperty('--sky-2', two);
+      app.style.setProperty('--sky-3', three);
+      app.style.setProperty('--accent', accent);
+      app.style.setProperty('--accent-soft', `${accent}38`);
+      app.style.setProperty('--outer-1', outerOne);
+      app.style.setProperty('--outer-2', outerTwo);
+      app.style.setProperty('--outer-3', outerThree);
+      app.style.setProperty('--ink', dailyTheme.ink);
+      app.style.setProperty('--ink-soft', dailyTheme.soft);
+      app.style.setProperty('--focus-dot', dailyTheme.focus);
+      app.style.setProperty('--fragment-empty', `color-mix(in srgb, ${dailyTheme.ink} 38%, transparent)`);
+      app.style.setProperty('--fragment-fill', dailyTheme.fragment);
+      app.style.setProperty('--quest-rule', `color-mix(in srgb, ${dailyTheme.ink} 22%, transparent)`);
+      app.style.setProperty('--ambient-one', dailyTheme.ambientOne);
+      app.style.setProperty('--ambient-two', dailyTheme.ambientTwo);
+      app.style.setProperty('--quest-glow', dailyTheme.glow);
+      app.dataset.moment = moment;
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.content = outerOne;
+    }
+
+    function pulseAwakening() {
+      app.classList.remove('is-awakening');
+      requestAnimationFrame(() => {
+        app.classList.add('is-awakening');
+        window.setTimeout(() => app.classList.remove('is-awakening'),900);
+      });
+    }
+
+    function svgElement(name, attrs = {}) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', name);
+      Object.entries(attrs).forEach(([key,value]) => node.setAttribute(key,value));
+      return node;
+    }
+
+    function fallbackGeoProjection([longitude,latitude]) {
+      const radians = Math.PI / 180;
+      const mercatorY = value => Math.log(Math.tan((Math.PI / 2 + value * radians) / 2));
+      return [
+        335 + 1400 * (longitude - 112) * radians,
+        600 - 1400 * (mercatorY(latitude) - mercatorY(38))
+      ];
+    }
+
+    function syncGeographicLayout() {
+      const projection = activeProjection || fallbackGeoProjection;
+      const homeRect = homeView.getBoundingClientRect();
+      const stageHeight = mapStage.offsetHeight;
+      if (!stageHeight || !homeRect.height) return;
+
+      const crownPoint = projection([122.55,53.35]);
+      const hainanPoint = projection([109.65,18.15]);
+      const unliftedHainanY = mapStage.offsetTop - stageHeight / 2 + hainanPoint[1] / 1200 * stageHeight;
+      const baseBottomGap = Math.max(0,homeRect.height - unliftedHainanY);
+      homeView.style.setProperty('--composition-lift', `${baseBottomGap.toFixed(1)}px`);
+
+      const stageRect = mapStage.getBoundingClientRect();
+      const stageTop = stageRect.top - homeRect.top;
+      const crownY = stageTop + crownPoint[1] / 1200 * stageRect.height;
+      const hainanY = stageTop + hainanPoint[1] / 1200 * stageRect.height;
+      const dateTop = Math.max(12, Math.min(crownY, homeRect.height - timeline.offsetHeight - 12));
+      const questBottom = Math.max(16, homeRect.height - hainanY);
+
+      homeView.style.setProperty('--date-top', `${dateTop.toFixed(1)}px`);
+      homeView.style.setProperty('--quest-bottom', `${questBottom.toFixed(1)}px`);
+    }
+
+    function cityTargetIndex(cityKey) {
+      if (cityKey === 'guiyang' && committedIndex >= 5) return 9;
+      return cityIndex[cityKey];
+    }
+
+    function applyPhotoLayout(scene) {
+      const photo = countryPhotoLayer.querySelector(`[data-scene="${scene}"]`);
+      if (!photo) return;
+      const layout = photoLayouts[scene];
+      photo.style.transform = `translate(${layout.x}px,${layout.y}px) scale(${layout.scale})`;
+    }
+
+    function buildCountryPhotos() {
+      countryPhotoLayer.replaceChildren();
+      const sourceHeight = 1200;
+      const sourceWidth = sourceHeight * 1672 / 941;
+      const sourceX = 1000 - sourceWidth;
+      Object.entries(cityPhotoUrls).forEach(([scene,href]) => {
+        const photo = svgElement('g',{ class:'country-photo' });
+        photo.dataset.scene = scene;
+        const imageX = scene === 'nantong' ? 0 : sourceX;
+        const image = svgElement('image',{
+          href,
+          x:imageX,
+          y:0,
+          width:sourceWidth,
+          height:sourceHeight,
+          preserveAspectRatio:'none'
+        });
+        if (scene === 'nantong') image.setAttribute('transform',`translate(${sourceWidth} 0) scale(-1 1)`);
+        photo.append(image);
+        countryPhotoLayer.append(photo);
+        applyPhotoLayout(scene);
+      });
+    }
+
+    function bindCityButton(button) {
+      const getIndex = () => cityTargetIndex(button.dataset.city);
+      button.addEventListener('click', () => select(getIndex(), true));
+      button.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') render(getIndex()); });
+      button.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') render(committedIndex); });
+      button.addEventListener('focus', () => render(getIndex()));
+      button.addEventListener('blur', () => render(committedIndex));
+    }
+
+    function drawMap(projection = null, pathGenerator = null, china = null) {
+      const pointFor = city => projection ? projection(city.coords) : fallbackPoints[city.key];
+      const projected = geoCities.map(pointFor);
+      activeProjection = projection || fallbackGeoProjection;
+
+      countryLayer.replaceChildren();
+      const chinaClipShape = document.getElementById('chinaClipShape');
+      if (china && pathGenerator) {
+        const outline = pathGenerator(china);
+        chinaClipShape.setAttribute('d',outline);
+        countryLayer.append(svgElement('path',{class:'china-shape',d:outline}));
+      }
+
+      routeLayer.replaceChildren();
+
+      for (let index = 0; index < geoCities.length; index += 1) {
+        const [x0,y0] = projected[(index - 1 + projected.length) % projected.length];
+        const [x1,y1] = projected[index];
+        const [x2,y2] = projected[(index + 1) % projected.length];
+        const [x3,y3] = projected[(index + 2) % projected.length];
+        const tension = .055;
+        const c1x = x1 + (x2 - x0) * tension;
+        const c1y = y1 + (y2 - y0) * tension;
+        const c2x = x2 - (x3 - x1) * tension;
+        const c2y = y2 - (y3 - y1) * tension;
+        const d = `M${x1},${y1}C${c1x},${c1y} ${c2x},${c2y} ${x2},${y2}`;
+
+        const segment = svgElement('path',{id:`seg${index}`,class:'route-segment',d});
+        routeLayer.append(segment);
+      }
+
+      leaderLayer.replaceChildren();
+      cityButtons.replaceChildren();
+
+      geoCities.forEach(city => {
+        const [x,y] = pointFor(city);
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'city-node';
+        button.dataset.city = city.key;
+        button.dataset.label = city.label;
+        button.style.setProperty('--x', `${x / 10}%`);
+        button.style.setProperty('--y', `${y / 12}%`);
+        button.setAttribute('aria-label', `选择${city.name}`);
+        button.innerHTML = `<span class="node-disc" aria-hidden="true"></span><span class="node-name">${city.name}</span>`;
+        bindCityButton(button);
+        cityButtons.append(button);
+      });
+
+      render(renderedIndex);
+      requestAnimationFrame(syncGeographicLayout);
+    }
+
+    function loadRealMap() {
+      Promise.all([
+        import('https://esm.sh/d3-geo@3.1.1?bundle'),
+        import('https://esm.sh/topojson-client@3.1.0?bundle'),
+        import('https://esm.sh/@d3-maps/atlas@1.0.0/world/countries/countries-110m?bundle')
+      ]).then(([d3,topojson,atlas]) => {
+        const countries = topojson.feature(atlas.default, atlas.default.objects.features).features;
+        const china = countries.find(item => item.properties.id === 'CHN');
+        if (!china) return;
+        const taiwan = countries.find(item => item.properties.id === 'TWN');
+        const chinaDisplay = { type:'FeatureCollection', features:[china,taiwan].filter(Boolean) };
+        const projection = d3.geoMercator().center([112,38]).scale(1400).translate([335,600]);
+        drawMap(projection,d3.geoPath(projection),chinaDisplay);
+      }).catch(() => {});
+    }
+
+    function updateTrack(index) {
+      const buttons = [...track.children];
+      buttons.forEach((button, buttonIndex) => {
+        button.classList.toggle('is-selected', buttonIndex === index);
+        button.classList.toggle('is-near', Math.abs(buttonIndex - index) === 1);
+        button.classList.toggle('is-past', buttonIndex < index);
+        if (buttonIndex === index) button.setAttribute('aria-current','step');
+        else button.removeAttribute('aria-current');
+      });
+      const selected = buttons[index];
+      if (!selected) return;
+      const itemHeight = selected.getBoundingClientRect().height;
+      const edge = index === 0 ? 'start' : (index === states.length - 1 ? 'end' : 'middle');
+      timeline.dataset.edge = edge;
+      const targetCenter = edge === 'start'
+        ? itemHeight / 2
+        : (edge === 'end' ? viewport.clientHeight - itemHeight / 2 : viewport.clientHeight / 2);
+      const rawOffset = targetCenter - selected.offsetTop - itemHeight / 2;
+      const trackHeight = track.scrollHeight;
+      const minOffset = Math.min(0, viewport.clientHeight - trackHeight);
+      const offset = Math.max(minOffset, Math.min(0, rawOffset));
+      track.style.transform = `translate3d(0,${offset}px,0)`;
+      prev.disabled = index === 0;
+      next.disabled = index === states.length - 1;
+    }
+
+    function updateRoute(state) {
+      document.querySelectorAll('.route-segment').forEach((segment, index) => {
+        const isDone = index < state.progress;
+        const isCurrent = index === state.current;
+        segment.classList.toggle('is-done', isDone);
+        segment.classList.toggle('is-current', isCurrent);
+        segment.style.stroke = isDone || isCurrent ? 'var(--route-color)' : 'transparent';
+        segment.style.opacity = isDone || isCurrent ? '1' : '0';
+      });
+      document.querySelectorAll('.city-node').forEach(node => {
+        const order = geoCities.findIndex(city => city.key === node.dataset.city);
+        const isActive = node.dataset.city === state.cityKey;
+        const isVisited = state.progress >= 6 || order === 0 || order <= state.progress;
+        node.classList.toggle('is-active', isActive);
+        node.classList.toggle('is-visited', isVisited);
+        node.classList.toggle('is-future', !isVisited && !isActive);
+      });
+    }
+
+    function render(index) {
+      const state = states[index];
+      const didChange = index !== renderedIndex;
+      renderedIndex = index;
+      setPalette(state.scene,state.key);
+      document.querySelectorAll('.scene').forEach(scene => scene.classList.toggle('is-active', scene.dataset.scene === state.scene));
+      document.querySelectorAll('.country-photo').forEach(photo => photo.classList.toggle('is-active', photo.dataset.scene === state.scene));
+      if (QUEST_BEACON_PREVIEW) questBeaconArtNode.innerHTML = questBeaconArt[state.cityKey] || '';
+      document.getElementById('questTitle').innerHTML = questTitleMarkup(state.quest);
+      renderQuestPitch(state);
+      updateFragments(state.fragments);
+      detailLinks.forEach(link => {
+        link.href = detailUrl(state);
+        link.setAttribute('aria-label', `进入${state.label}详情：${state.quest}`);
+        link.classList.toggle('is-disabled', !state.detail);
+        link.setAttribute('aria-disabled', String(!state.detail));
+      });
+      updateRoute(state);
+      updateTrack(index);
+      if (didChange) pulseAwakening();
+    }
+
+    function select(index, commit = true) {
+      const nextIndex = Math.max(0, Math.min(states.length - 1, index));
+      if (commit) committedIndex = nextIndex;
+      render(nextIndex);
+    }
+
+    function showDetail(detailKey) {
+      const state = states.find(item => item.detail === detailKey);
+      if (!state) return false;
+      homeView.hidden = true;
+      detailView.hidden = false;
+      setPalette(state.scene,state.key);
+      document.getElementById('detailDate').textContent = state.label;
+      document.getElementById('detailCity').textContent = state.city;
+      document.getElementById('detailQuest').textContent = state.quest;
+      document.title = `${state.label} · ${state.city}`;
+      return true;
+    }
+
+    buildTimeline();
+    buildCountryPhotos();
+    drawMap();
+    loadRealMap();
+
+    prev.addEventListener('click', () => select(committedIndex - 1, true));
+    next.addEventListener('click', () => select(committedIndex + 1, true));
+
+    document.querySelectorAll('[data-global-record]').forEach(button => {
+      button.addEventListener('click', () => {
+        const willSelect = !button.classList.contains('is-selected');
+        document.querySelectorAll('[data-global-record]').forEach(icon => {
+          const selected = willSelect && icon === button;
+          icon.classList.toggle('is-selected',selected);
+          icon.setAttribute('aria-pressed',String(selected));
+        });
+      });
+    });
+    updateGlobalRecordCounts();
+    window.addEventListener('storage', event => {
+      if (event.key === GLOBAL_RECORD_KEY) updateGlobalRecordCounts();
+    });
+
+    viewport.addEventListener('pointerdown', event => {
+      dragStart = event.clientY;
+      dragMoved = false;
+    });
+    viewport.addEventListener('pointermove', event => {
+      if (dragStart === null) return;
+      const distance = event.clientY - dragStart;
+      if (Math.abs(distance) < 24) return;
+      if (!viewport.hasPointerCapture(event.pointerId)) viewport.setPointerCapture(event.pointerId);
+      dragMoved = true;
+      select(committedIndex + (distance < 0 ? 1 : -1), true);
+      dragStart = event.clientY;
+    });
+    viewport.addEventListener('pointerup', event => {
+      if (dragStart === null) return;
+      if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
+      dragStart = null;
+      setTimeout(() => { dragMoved = false; }, 0);
+    });
+    viewport.addEventListener('pointercancel', event => {
+      if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
+      dragStart = null;
+    });
+    viewport.addEventListener('wheel', event => {
+      event.preventDefault();
+      if (wheelLocked || Math.abs(event.deltaY) < 8) return;
+      wheelLocked = true;
+      select(committedIndex + (event.deltaY > 0 ? 1 : -1), true);
+      setTimeout(() => { wheelLocked = false; }, 420);
+    }, { passive:false });
+    window.addEventListener('resize', () => {
+      updateTrack(renderedIndex);
+      syncGeographicLayout();
+    });
+
+    if (!showDetail(query.get('detail'))) {
+      const requestedIndex = states.findIndex(state => state.key === query.get('at'));
+      select(requestedIndex >= 0 ? requestedIndex : 0, true);
+    }
+  </script>
+</body>
+</html>

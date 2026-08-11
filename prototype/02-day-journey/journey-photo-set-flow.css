@@ -1,0 +1,63 @@
+/* Reusable photo album: two or four visible tasks, one selected upload slot. */
+.memory-theme-lake { --flow-accent: #438f84; --flow-deep: #315c53; --flow-soft: #d6e9df; }
+.memory-flow.photo-set-flow { grid-template-rows: minmax(0, 1fr); background: #f7f0df; }
+.photo-set-flow > .flow-top { display: none; }
+.photo-set-flow > .flow-body { min-height: 0; overflow: hidden; }
+
+.photo-set-play { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; width: min(100%, 390px); height: 100%; margin: 0 auto; padding: 15px 14px max(14px, env(safe-area-inset-bottom)); color: #315b53; background: radial-gradient(circle at 86% 8%, rgb(255 255 255 / 82%), transparent 30%), linear-gradient(160deg, #fbf7e9, #edf3e9); }
+.photo-set-head { display: grid; grid-template-columns: minmax(0, 1fr) 36px 42px; align-items: center; gap: 8px; min-height: 40px; padding-right: 44px; }
+.photo-set-head.is-text-only { grid-template-columns: minmax(0, 1fr) 42px; }
+.photo-set-head > div { display: grid; gap: 1px; min-width: 0; }
+.photo-set-head small { color: #78948a; font-size: 9px; font-weight: 750; letter-spacing: .1em; }
+.photo-set-head strong { overflow: hidden; color: #315b53; font-size: 14px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+.photo-set-audio { display: grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 1px solid rgb(68 132 118 / 18%); border-radius: 50%; color: #4b8d80; background: rgb(255 255 255 / 72%); box-shadow: 0 5px 13px rgb(48 92 80 / 9%); cursor: pointer; }
+.photo-set-audio span { padding-left: 2px; font-size: 10px; }
+.photo-set-count { display: grid; width: 42px; height: 30px; place-items: center; border: 1px solid rgb(73 143 130 / 20%); border-radius: 99px; color: #3f897a; background: rgb(255 255 255 / 72%); font-size: 12px; font-weight: 900; }
+.photo-set-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; min-height: 0; }
+.photo-set-grid.is-two-up { grid-template-rows: minmax(0, 1fr); }
+.photo-set-tile { position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid rgb(62 119 106 / 15%); border-radius: 18px; color: #315b53; background: #f6f2e8; box-shadow: 0 10px 24px rgb(52 91 78 / 11%), inset 0 1px 0 rgb(255 255 255 / 86%); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.photo-set-select { position: relative; display: block; width: 100%; height: 100%; min-height: 0; overflow: hidden; padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; isolation: isolate; }
+.photo-set-select:active { transform: scale(.985); }
+.photo-set-tile-image, .photo-set-tile-guide { position: absolute; z-index: -3; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-set-tile-guide { object-fit: contain; opacity: .72; filter: saturate(.72) contrast(1); }
+.photo-set-tile-guide-pair { position: absolute; z-index: -3; inset: 0; overflow: hidden; opacity: .64; filter: sepia(.12) saturate(.58) contrast(1.03); }
+.photo-set-tile-guide-pair img { position: absolute; top: 17%; display: block; width: 68%; height: 68%; object-fit: contain; }
+.photo-set-tile-guide-pair img:first-child { left: -8%; }
+.photo-set-tile-guide-pair img:last-child { right: -8%; }
+.photo-set-family .photo-set-tile-guide, .photo-set-mother .photo-set-tile-guide, .photo-set-bridge .photo-set-tile-guide { object-fit: contain; }
+.photo-set-family .photo-set-tile-guide { object-position: center 40%; transform: scale(.96); }
+.photo-set-mother .photo-set-tile-guide { object-position: center 40%; transform: scale(.98); }
+.photo-set-bridge .photo-set-tile-guide { object-position: center 24%; transform: scale(1.06); }
+.photo-set-tile-shade { position: absolute; z-index: -2; inset: 38% 0 0; background: linear-gradient(180deg, transparent, rgb(250 248 237 / 92%) 58%); }
+.photo-set-tile-image + .photo-set-tile-shade { background: linear-gradient(180deg, transparent, rgb(25 55 49 / 72%)); }
+.photo-set-tile-copy { position: absolute; right: 10px; bottom: 9px; left: 10px; display: grid; gap: 1px; text-align: left; }
+.photo-set-tile-copy b { overflow: hidden; font-size: 12px; font-weight: 900; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+.photo-set-tile-copy small { overflow: hidden; color: #73867f; font-size: 8.5px; font-weight: 650; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.photo-set-tile-image ~ .photo-set-tile-copy { color: #fff; text-shadow: 0 1px 8px rgb(12 35 30 / 62%); }
+.photo-set-tile-image ~ .photo-set-tile-copy small { color: rgb(255 255 255 / 82%); }
+.photo-set-tile-state { position: absolute; top: 44px; left: 9px; display: grid; width: 25px; height: 25px; place-items: center; border: 1px solid rgb(78 139 124 / 20%); border-radius: 50%; color: #4a9183; background: rgb(255 253 244 / 82%); box-shadow: 0 4px 12px rgb(35 78 67 / 11%); font-style: normal; font-size: 13px; line-height: 1; backdrop-filter: blur(5px); }
+.photo-set-upload { position: absolute; z-index: 4; top: 9px; right: 9px; display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 1px solid rgb(255 255 255 / 72%); border-radius: 50%; color: #fff; background: #3f8f82; box-shadow: 0 7px 16px rgb(38 91 78 / 25%); cursor: pointer; }
+.photo-set-upload span { margin-top: -2px; font-size: 21px; font-weight: 500; line-height: 1; }
+.photo-set-upload:active { transform: scale(.94); }
+.photo-set-upload:disabled { cursor: wait; opacity: .7; }
+.photo-set-copy-prompt { position: absolute; z-index: 5; top: 9px; left: 9px; display: inline-flex; align-items: center; min-height: 29px; padding: 0 9px; border: 1px solid rgb(255 255 255 / 76%); border-radius: 99px; color: #315c55; background: rgb(255 253 244 / 88%); box-shadow: 0 5px 14px rgb(38 75 65 / 14%); font-size: 9px; font-weight: 900; letter-spacing: .02em; backdrop-filter: blur(6px); cursor: pointer; }
+.photo-set-copy-prompt::before { content: "⧉"; margin-right: 4px; color: #438f84; font-size: 11px; }
+.photo-set-copy-prompt:active { transform: scale(.96); }
+.photo-set-tile.is-ready { border-color: rgb(205 157 80 / 48%); box-shadow: 0 11px 25px rgb(83 106 77 / 14%), inset 0 0 0 2px rgb(244 204 125 / 28%); }
+.photo-set-tile.is-ready .photo-set-tile-state { border-color: transparent; color: #fff7df; background: #c9944c; }
+.photo-set-tile.is-selected { z-index: 1; border-color: #438f84; box-shadow: 0 0 0 3px rgb(67 143 132 / 18%), 0 14px 28px rgb(48 101 87 / 18%); transform: translateY(-2px); }
+.photo-set-tile.is-selected::after { content: ""; position: absolute; z-index: 3; inset: 0; border: 2px solid rgb(67 143 132 / 55%); border-radius: inherit; pointer-events: none; }
+.photo-set-tile.is-checking .photo-set-tile-state { animation: photo-set-checking .75s ease-in-out infinite alternate; }
+.photo-set-soft-check { color: #89978f; font-size: 8.5px; font-weight: 650; letter-spacing: .02em; text-align: center; }
+.photo-set-play.is-creative { grid-template-rows: auto minmax(0, 1fr) auto; }
+.photo-set-play.is-creative .photo-set-tile-copy small { display: -webkit-box; overflow: hidden; line-height: 1.3; text-overflow: initial; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.photo-set-chester-hotel .photo-set-tile-guide,
+.photo-set-tengwang-sunset .photo-set-tile-guide { object-fit: contain; object-position: center; opacity: .64; filter: sepia(.12) saturate(.58) contrast(1.03); }
+@keyframes photo-set-checking { to { transform: scale(1.08); box-shadow: 0 0 0 5px rgb(84 157 133 / 12%); } }
+
+@media (max-height: 700px) {
+  .photo-set-play { gap: 7px; padding-top: 10px; padding-bottom: 10px; }
+  .photo-set-play.is-creative { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .photo-set-grid { gap: 7px; }
+  .photo-set-play:not(.is-creative) .photo-set-tile-copy small { display: none; }
+}

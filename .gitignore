@@ -1,0 +1,18 @@
+.env
+.env.*
+!.env.example
+
+node_modules/
+dist/
+deploy-backups/
+*.log
+
+# 公开发行版使用压缩后的 WebP / MP3；原始 PNG / WAV 仅保留在本地档案中。
+prototype/**/*.png
+prototype/**/*.wav
+docs/assets/*.png
+
+# 生成过程与本机路径清单不进入公开仓库。
+prototype/**/cutout-manifest.json
+prototype/**/__pycache__/
+prototype/**/_archive/

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#102f33">
+<title>晴雨诗境｜Day 5</title>
+<style>
+  :root {
+    --weather: .38;
+    --scene-scale: 1.035;
+    --scene-x: 0%;
+    --dial-left: 24px;
+    --dial-rotate: 0deg;
+    --hold-angle: 0deg;
+    --night: #082b31;
+    --deep: #0d3b40;
+    --glass: rgba(7, 36, 40, .76);
+    --cream: #fff5ce;
+    --gold: #f5cf72;
+    --mist: #cfe1df;
+    --line: rgba(255, 255, 255, .34);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; margin: 0; background: var(--night); }
+  body {
+    overflow: hidden;
+    color: #fff;
+    font-family: "MiSans", "HarmonyOS Sans SC", "PingFang SC", "DengXian", "Microsoft YaHei UI", sans-serif;
+    font-feature-settings: "kern" 1;
+    user-select: none;
+  }
+  button, input { font: inherit; }
+  button { -webkit-touch-callout: none; }
+  [hidden] { display: none !important; }
+
+  .experience { position: fixed; inset: 0; overflow: hidden; background: #86aaa8; isolation: isolate; }
+  .scene { position: fixed; inset: 0; z-index: -3; overflow: hidden; background: #86aaa8; transition: opacity .65s ease; }
+  .experience:not(.has-scene) .scene { opacity: 0; }
+  .scene-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    transform: scale(var(--scene-scale)) translateX(var(--scene-x));
+    will-change: opacity, transform;
+  }
+  .scene-rainy { opacity: var(--weather); }
+  .scene-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(3,24,28,.38) 0%, transparent 19%, transparent 50%, rgba(3,24,28,.54) 76%, rgba(2,20,23,.94) 100%),
+      linear-gradient(100deg, rgba(255,211,120,.07), rgba(47,101,113,.13));
+    pointer-events: none;
+  }
+  .scene.is-cinematic .scene-image { animation: camera-drift 9s ease-in-out both; }
+  @keyframes camera-drift {
+    from { transform: scale(var(--scene-scale)) translateX(var(--scene-x)); }
+    to { transform: scale(1.075) translateX(-1.1%); }
+  }
+
+  .topbar {
+    position: fixed;
+    z-index: 50;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 8px;
+  }
+  .icon-button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(7,37,41,.42);
+    color: #fff;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+  }
+  .icon-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sound-button[aria-pressed="false"] { opacity: .62; }
+  .title-lockup { min-width: 0; text-align: center; text-shadow: 0 2px 9px rgba(3,24,27,.54); }
+  .title-lockup span { display: block; font-size: 9px; font-weight: 750; letter-spacing: .14em; }
+  .title-lockup strong { display: block; margin-top: 2px; font-size: 16px; line-height: 1.15; font-weight: 850; letter-spacing: .02em; }
+
+  .stage {
+    position: fixed;
+    z-index: 12;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .38s ease, visibility .38s ease;
+  }
+  .stage.is-active { opacity: 1; visibility: visible; pointer-events: auto; }
+
+  .hero-copy {
+    width: min(680px, calc(100% - 36px));
+    margin: calc(14vh + env(safe-area-inset-top)) auto 0;
+    text-align: left;
+    text-shadow: 0 2px 14px rgba(2,22,25,.74);
+  }
+  .eyebrow { margin: 0 0 9px; color: var(--cream); font-size: 11px; font-weight: 850; letter-spacing: .12em; }
+  .hero-copy h1,
+  .hero-copy h2 { margin: 0; letter-spacing: -.035em; font-weight: 950; }
+  .hero-copy h1 { max-width: 610px; font-size: clamp(35px, 8.8vw, 64px); line-height: 1.09; }
+  .hero-copy h2 { max-width: 610px; font-size: clamp(27px, 6.6vw, 46px); line-height: 1.18; }
+
+  .bottom-surface {
+    width: min(700px, 100%);
+    margin: auto auto 0;
+    padding: 32px 18px calc(20px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, transparent 0%, rgba(3,25,29,.78) 24%, rgba(2,21,24,.97) 100%);
+  }
+
+  .cover-stage { background: radial-gradient(circle at 50% 27%, #2c7071 0%, #103f45 47%, #07292e 100%); }
+  .cover-stage::after { content: ""; position: absolute; inset: 0; opacity: .14; background-image: radial-gradient(circle,rgba(255,255,255,.58) 0 1px,transparent 1.5px); background-size: 23px 23px; mask-image: linear-gradient(180deg,#000,transparent 68%); pointer-events: none; }
+  .cover-art-wrap { position: absolute; z-index: 1; left: 50%; top: 14%; width: min(520px,94vw); height: 48%; transform: translateX(-50%); overflow: hidden; filter: drop-shadow(0 24px 30px rgba(0,16,19,.28)); }
+  .cover-art { width: 100%; height: 118%; object-fit: contain; object-position: center top; transform: translateY(-5%); }
+  .cover-copy { position: relative; z-index: 2; width: min(620px,calc(100% - 38px)); margin: calc(54vh + env(safe-area-inset-top)) auto 0; text-align: center; text-shadow: 0 2px 14px rgba(2,22,25,.74); }
+  .cover-copy .eyebrow { margin-bottom: 5px; }
+  .cover-copy h1 { margin: 0; font-size: clamp(31px,7.7vw,52px); line-height: 1.08; font-weight: 950; letter-spacing: -.04em; }
+  .weather-icon-options { position: relative; z-index: 2; display: flex; justify-content: center; gap: 18px; margin: auto 0 calc(30px + env(safe-area-inset-bottom)); }
+  .weather-icon-choice { width: 76px; height: 76px; border: 1px solid rgba(255,255,255,.42); border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.09); color: #fff; cursor: pointer; backdrop-filter: blur(12px); box-shadow: 0 12px 28px rgba(0,17,20,.22); }
+  .weather-icon-choice svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .weather-icon-choice.sunny { color: #ffe293; }
+  .weather-icon-choice.rainy { color: #cce7eb; }
+  .weather-icon-choice:active { transform: scale(.96); border-color: var(--cream); }
+
+  .record-stage { justify-content: flex-end; }
+  .record-copy { position: absolute; left: 50%; top: calc(15vh + env(safe-area-inset-top)); width: min(620px,calc(100% - 38px)); transform: translateX(-50%); text-align: left; text-shadow: 0 2px 14px rgba(2,22,25,.76); }
+  .record-copy h2 { margin: 0; font-size: clamp(29px,7vw,48px); line-height: 1.15; font-weight: 950; letter-spacing: -.035em; }
+  .record-surface { width: min(700px,100%); margin: 0 auto; padding: 30px 18px calc(24px + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(180deg,transparent,rgba(3,25,29,.84) 30%,rgba(2,21,24,.98)); }
+  .record-orb { position: relative; width: 122px; height: 122px; margin: 0 auto 17px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #173d40; background: var(--cream); cursor: pointer; box-shadow: 0 15px 34px rgba(0,17,19,.38),0 0 0 9px rgba(255,245,206,.11); }
+  .record-orb svg { width: 42px; height: 42px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .record-orb.is-recording { color: #fff; background: #d85a55; animation: record-pulse 1.1s ease-in-out infinite alternate; }
+  .record-orb.has-recording { color: #fff; background: #216f72; }
+  @keyframes record-pulse { to { box-shadow: 0 15px 34px rgba(0,17,19,.38),0 0 0 16px rgba(216,90,85,.17); } }
+  .record-status { margin: 0; color: #fff; font-size: 15px; font-weight: 850; }
+  .record-time { display: block; min-height: 18px; margin-top: 5px; color: rgba(255,255,255,.63); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .record-actions { display: flex; justify-content: center; gap: 12px; margin-top: 17px; }
+  .record-action { width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.34); border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.07); cursor: pointer; }
+  .record-action svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .record-confirm,
+  .claim-button {
+    width: 100%;
+    min-height: 52px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--cream);
+    color: #193e41;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #ad8128;
+  }
+  .record-confirm { display: block; max-width: 360px; margin-top: 14px; }
+  .record-confirm:disabled { opacity: .38; cursor: default; box-shadow: none; }
+  .record-skip { display: block; margin: 15px auto 0; padding: 7px 13px; border: 0; color: rgba(255,255,255,.74); background: transparent; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .record-confirm { margin-left: auto; margin-right: auto; }
+
+  .dial-stage { justify-content: flex-end; }
+  .dial-dock {
+    width: min(720px, 100%);
+    margin: 0 auto;
+    padding: 26px 18px calc(24px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, transparent, rgba(3,25,29,.82) 28%, rgba(2,21,24,.98));
+  }
+  .dial-heading { max-width: 580px; margin: 0 auto 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .dial-heading span { display: block; color: var(--cream); font-size: 10px; font-weight: 850; letter-spacing: .13em; }
+  .dial-heading strong { display: block; margin-top: 3px; font-size: 17px; font-weight: 900; }
+  .dial-heading p { max-width: 210px; margin: 0; color: rgba(255,255,255,.68); font-size: 10px; line-height: 1.4; font-weight: 700; text-align: right; }
+  .weather-dial { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 9px; max-width: 580px; margin: 0 auto; }
+  .dial-end { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; color: rgba(255,255,255,.78); font-size: 16px; font-weight: 900; background: rgba(255,255,255,.06); }
+  .dial-end.is-current { color: #163f42; background: var(--cream); border-color: var(--cream); box-shadow: 0 0 24px rgba(255,224,146,.24); }
+  .dial-field { position: relative; height: 66px; }
+  .dial-rail { position: absolute; left: 14px; right: 14px; top: 50%; height: 13px; transform: translateY(-50%); border: 1px solid rgba(255,255,255,.56); border-radius: 9px; background: linear-gradient(90deg, #e8b847 0%, #d9d9bd 48%, #78aab3 100%); box-shadow: inset 0 3px 7px rgba(3,25,28,.45), 0 1px 0 rgba(255,255,255,.24); }
+  .dial-rail::before,
+  .dial-rail::after { content: ""; position: absolute; top: 50%; width: 4px; height: 23px; transform: translateY(-50%); border-radius: 2px; background: rgba(255,255,255,.78); }
+  .dial-rail::before { left: -1px; }
+  .dial-rail::after { right: -1px; }
+  .dial-input { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; opacity: .001; background: transparent; cursor: ew-resize; touch-action: pan-y; }
+  .dial-input::-webkit-slider-thumb { width: 62px; height: 62px; appearance: none; }
+  .dial-input::-moz-range-thumb { width: 62px; height: 62px; border: 0; background: transparent; }
+  .dial-knob { position: absolute; z-index: 3; left: var(--dial-left); top: 50%; width: 48px; height: 48px; transform: translate(-50%,-50%) rotate(var(--dial-rotate)); border: 4px solid #fff0ba; border-radius: 50%; background: repeating-conic-gradient(from 8deg,#267477 0 12deg,#164e52 12deg 24deg); box-shadow: 0 9px 21px rgba(0,17,19,.46), inset 0 2px 3px rgba(255,255,255,.43); pointer-events: none; }
+  .dial-knob::after { content: ""; position: absolute; inset: 12px; border: 2px solid rgba(255,255,255,.72); border-radius: 50%; }
+  .dial-dock.is-calling .dial-knob { animation: dial-call 1.1s ease-in-out infinite; }
+  @keyframes dial-call { 50% { box-shadow: 0 0 0 9px rgba(255,235,168,.14), 0 10px 24px rgba(0,17,19,.48); } }
+
+  .poem-stage { display: block; padding: 0; }
+  .chapter-carousel { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }
+  .chapter-carousel::-webkit-scrollbar { display: none; }
+  .chapter-slide { position: relative; flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; display: flex; align-items: flex-start; justify-content: center; padding: calc(14vh + env(safe-area-inset-top)) 20px calc(154px + env(safe-area-inset-bottom)); text-align: left; }
+  .chapter-content { width: min(700px,100%); text-shadow: 0 2px 14px rgba(2,22,25,.78); }
+  .chapter-kicker { display: flex; align-items: center; gap: 9px; margin: 0 0 11px; color: var(--cream); font-size: 10px; font-weight: 850; letter-spacing: .12em; }
+  .chapter-kicker::before { content: ""; width: 24px; height: 2px; background: var(--gold); }
+  .chapter-title { max-width: 650px; margin: 0 0 20px; font-size: clamp(28px,6.8vw,48px); line-height: 1.14; font-weight: 950; letter-spacing: -.035em; }
+  .chapter-visual { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.26); }
+  .chapter-poem { margin: 2px 0; color: #fff; font-size: clamp(24px,5.7vw,41px); line-height: 1.38; font-weight: 880; letter-spacing: .02em; }
+  .chapter-poem.gold { color: #ffe7a0; }
+  .word-pair { display: flex; gap: 12px; margin-top: 20px; }
+  .word-chip { min-width: 112px; padding: 12px 15px; border: 1px solid rgba(255,255,255,.3); border-radius: 13px; background: rgba(4,31,35,.48); backdrop-filter: blur(10px); }
+  .word-chip span { display: block; color: rgba(255,255,255,.63); font-size: 10px; font-weight: 800; }
+  .word-chip strong { display: block; margin-top: 4px; color: var(--cream); font-size: 27px; font-weight: 950; }
+  .person-symbol { width: 96px; height: 96px; margin-top: 24px; border: 2px solid rgba(255,237,178,.72); border-radius: 50%; display: grid; place-items: center; color: var(--cream); background: rgba(4,31,35,.34); }
+  .person-symbol svg { width: 54px; height: 54px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .chapter-dots { position: fixed; z-index: 31; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 10px 13px; border: 1px solid rgba(255,255,255,.2); border-radius: 20px; background: rgba(3,27,31,.62); backdrop-filter: blur(12px); }
+  .chapter-dot { width: 7px; height: 7px; border: 0; border-radius: 50%; padding: 0; background: rgba(255,255,255,.32); cursor: pointer; transition: width .25s ease,background .25s ease; }
+  .chapter-dot.is-active { width: 22px; border-radius: 5px; background: var(--cream); }
+  .chapter-swipe-cue { position: fixed; z-index: 30; right: 18px; bottom: calc(73px + env(safe-area-inset-bottom)); width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; display: grid; place-items: center; color: rgba(255,255,255,.74); background: rgba(3,27,31,.42); animation: swipe-cue 1.4s ease-in-out infinite; pointer-events: none; }
+  .chapter-swipe-cue svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; }
+  @keyframes swipe-cue { 50% { transform: translateX(-5px); } }
+
+  .guess-stage,
+  .answer-stage { align-items: center; justify-content: center; padding: calc(82px + env(safe-area-inset-top)) 20px calc(92px + env(safe-area-inset-bottom)); text-align: center; background: radial-gradient(circle at 50% 45%,rgba(38,104,104,.42),rgba(3,24,28,.82)); backdrop-filter: blur(7px); }
+  .guess-inner,
+  .answer-inner { width: min(590px,100%); text-shadow: 0 2px 12px rgba(2,22,25,.72); }
+  .guess-kicker,
+  .answer-kicker { margin: 0 0 11px; color: var(--cream); font-size: 10px; font-weight: 850; letter-spacing: .14em; }
+  .guess-stage h2 { margin: 0; font-size: clamp(25px,6.3vw,42px); line-height: 1.16; font-weight: 950; letter-spacing: -.035em; }
+  .guess-hint { margin: 8px 0 17px; color: rgba(255,255,255,.68); font-size: 12px; font-weight: 720; }
+  .egg-button { position: relative; width: 178px; height: 218px; border: 0; padding: 0; background: transparent; color: #fff; cursor: pointer; touch-action: none; }
+  .egg-progress { position: absolute; left: 50%; top: 50%; width: 174px; height: 174px; transform: translate(-50%,-50%); border-radius: 50%; background: conic-gradient(var(--gold) 0 var(--hold-angle),rgba(255,255,255,.14) var(--hold-angle) 360deg); }
+  .egg-shell { position: absolute; left: 50%; top: 48%; width: 126px; height: 164px; transform: translate(-50%,-50%); border: 2px solid rgba(255,247,213,.82); border-radius: 52% 48% 48% 52% / 62% 62% 38% 38%; background: radial-gradient(circle at 36% 26%,#fff8da 0 7%,#f0c967 34%,#c88d34 70%,#81551f 100%); box-shadow: inset -15px -18px 26px rgba(93,55,15,.22),0 18px 38px rgba(0,16,19,.35); overflow: hidden; }
+  .egg-shell::before { content: ""; position: absolute; left: -18%; right: -18%; top: 46%; height: 18px; border-top: 5px solid rgba(255,248,216,.82); border-bottom: 5px solid rgba(255,248,216,.65); transform: rotate(-8deg); }
+  .egg-shell::after { content: "✦"; position: absolute; left: 50%; top: 28%; transform: translate(-50%,-50%); color: #fff9df; font-size: 30px; text-shadow: 0 2px 8px rgba(88,48,10,.4); }
+  .egg-button.is-holding .egg-shell { animation: egg-shake .28s ease-in-out infinite alternate; }
+  @keyframes egg-shake { from { transform: translate(-50%,-50%) rotate(-2deg); } to { transform: translate(-50%,-50%) rotate(2deg); } }
+  .egg-hold-label { position: absolute; z-index: 2; left: 50%; bottom: 0; transform: translateX(-50%); min-width: 130px; color: rgba(255,255,255,.82); font-size: 12px; font-weight: 850; }
+  .family-emblem { width: 154px; height: 154px; margin: 0 auto 19px; border: 1px solid rgba(255,240,174,.7); border-radius: 50%; display: grid; place-items: center; color: var(--cream); background: rgba(7,51,54,.45); box-shadow: 0 0 0 10px rgba(255,235,160,.07),0 18px 36px rgba(0,16,19,.3); opacity: 0; transform: scale(.85); transition: .6s ease; }
+  .family-emblem svg { width: 86px; height: 86px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .answer-history { margin: 0; color: rgba(255,255,255,.78); font-size: 16px; font-weight: 760; opacity: 0; transition: opacity .45s ease; }
+  .answer-main { margin: 17px 0 0; color: var(--cream); font-size: clamp(33px,8vw,53px); line-height: 1.15; font-weight: 950; letter-spacing: -.035em; opacity: 0; transform: translateY(10px); transition: .62s ease; }
+  .answer-stage.show-history .answer-history { opacity: 1; }
+  .answer-stage.show-main .answer-main { opacity: 1; transform: translateY(0); }
+  .answer-stage.show-main .family-emblem { opacity: 1; transform: scale(1); }
+  .answer-stage .answer-history { font-size: 13px; letter-spacing: .12em; }
+  .answer-stage .answer-main { margin-top: 7px; }
+
+  .complete-action { position: fixed; z-index: 38; left: 50%; bottom: 0; width: min(680px,100%); transform: translateX(-50%) translateY(16px); padding: 28px 18px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(180deg,transparent,rgba(2,21,24,.97) 38%); opacity: 0; visibility: hidden; pointer-events: none; transition: .45s ease; }
+  .complete-action.is-visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+
+  .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: calc(100% - 36px); transform: translate(-50%,12px); padding: 9px 13px; border-radius: 8px; background: rgba(8,47,51,.95); color: #fff; font-size: 12px; font-weight: 800; opacity: 0; pointer-events: none; transition: .22s ease; }
+  .toast.is-visible { opacity: 1; transform: translate(-50%,0); }
+
+  button:focus-visible,
+  input:focus-visible + .dial-knob { outline: 3px solid #fff0a7; outline-offset: 3px; }
+
+  @media (min-width:820px) {
+    .scene-image { object-position: center 48%; }
+    .hero-copy { margin-top: calc(15vh + env(safe-area-inset-top)); }
+    .cover-art-wrap { width: min(560px,62vw); }
+  }
+  @media (max-height:700px) {
+    .hero-copy { margin-top: calc(11vh + env(safe-area-inset-top)); }
+    .hero-copy h1 { font-size: clamp(31px,7.6vw,52px); }
+    .bottom-surface { padding-top: 20px; }
+    .cover-art-wrap { top: 11%; height: 46%; }
+    .cover-copy { margin-top: calc(51vh + env(safe-area-inset-top)); }
+    .record-orb { width: 105px; height: 105px; }
+    .chapter-slide { padding-top: calc(11vh + env(safe-area-inset-top)); }
+    .chapter-title { font-size: clamp(24px,5.8vw,40px); }
+    .chapter-poem { font-size: clamp(21px,5vw,35px); line-height: 1.3; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+<main class="experience" id="experience" aria-label="杭州西湖晴雨诗词互动体验">
+  <div class="scene" id="scene" aria-hidden="true">
+    <img class="scene-image scene-sunny" src="./assets/west-lake-sunny.webp" onerror="this.onerror=null;this.src='./assets/west-lake-sunny.webp'" alt="">
+    <img class="scene-image scene-rainy" src="./assets/west-lake-rainy.webp" onerror="this.onerror=null;this.src='./assets/west-lake-rainy.webp'" alt="">
+    <div class="scene-shade"></div>
+  </div>
+
+  <header class="topbar">
+    <button class="icon-button" id="exitButton" type="button" aria-label="退出西湖体验" title="退出">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="title-lockup"><span>28位之旅 · DAY 5</span><strong>杭州 · 西湖</strong></div>
+    <button class="icon-button sound-button" id="soundButton" type="button" aria-label="关闭旁白声音" aria-pressed="true" title="旁白声音">
+      <svg class="sound-on-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18 6a8 8 0 0 1 0 12"/></svg>
+    </button>
+  </header>
+
+  <section class="stage cover-stage is-active" id="coverStage" aria-labelledby="coverTitle">
+    <div class="cover-art-wrap" aria-hidden="true">
+      <img class="cover-art" src="../../art/transparent-landmarks/cutout/关卡15-西湖游船.webp" alt="">
+    </div>
+    <div class="cover-copy">
+      <p class="eyebrow">DAY 5 · 杭州</p>
+      <h1 id="coverTitle">晴雨诗境</h1>
+    </div>
+    <div class="weather-icon-options" role="group" aria-label="选择今天游西湖时的天气">
+      <button class="weather-icon-choice sunny" type="button" data-weather="sunny" aria-label="今天是晴天">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="8"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.3 4.3M33.1 33.1l4.3 4.3M37.4 10.6l-4.3 4.3M14.9 33.1l-4.3 4.3"/></svg>
+      </button>
+      <button class="weather-icon-choice rainy" type="button" data-weather="rainy" aria-label="今天是雨天">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 31h21a8 8 0 0 0 1-15.9A12 12 0 0 0 13.3 19 6.2 6.2 0 0 0 14 31Z"/><path d="m17 36-2 4M25 36l-2 4M33 36l-2 4"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="stage record-stage" id="recordStage" aria-labelledby="recordTitle">
+    <div class="record-copy">
+      <p class="eyebrow">说给西湖听</p>
+      <h2 id="recordTitle">眼前的西湖，<br>你会怎么说？</h2>
+    </div>
+    <div class="record-surface">
+      <button class="record-orb" id="recordButton" type="button" aria-label="开始录音">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="7" width="14" height="24" rx="7"/><path d="M11 23a13 13 0 0 0 26 0M24 36v7M17 43h14"/></svg>
+      </button>
+      <p class="record-status" id="recordStatus">点一下，说出你的感受</p>
+      <span class="record-time" id="recordTime">00:00</span>
+      <div class="record-actions" id="recordActions" hidden>
+        <button class="record-action" id="playRecordingButton" type="button" aria-label="回听录音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg></button>
+        <button class="record-action" id="redoRecordingButton" type="button" aria-label="重新录音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5M19 11a8 8 0 1 0 1 6"/></svg></button>
+      </div>
+      <button class="record-confirm" id="recordConfirm" type="button" disabled>留下这句话</button>
+      <button class="record-skip" id="recordFallback" type="button" hidden>我已经说好了</button>
+    </div>
+    <audio id="recordPlayer" preload="metadata"></audio>
+  </section>
+
+  <section class="stage dial-stage" id="dialStage" aria-label="拨动晴雨舵改变西湖天气">
+    <div class="dial-dock is-calling" id="dialDock">
+      <div class="dial-heading">
+        <div><span>晴雨舵</span><strong id="dialStatus">晴西湖</strong></div>
+        <p>拨到另一端，看看西湖的另一种表情</p>
+      </div>
+      <div class="weather-dial">
+        <span class="dial-end" id="sunnyEnd" aria-hidden="true">晴</span>
+        <div class="dial-field">
+          <div class="dial-rail" aria-hidden="true"></div>
+          <input class="dial-input" id="dialInput" type="range" min="0" max="100" value="0" aria-label="拨动晴雨舵，切换西湖天气" aria-valuetext="晴天">
+          <span class="dial-knob" aria-hidden="true"></span>
+        </div>
+        <span class="dial-end" id="rainyEnd" aria-hidden="true">雨</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage poem-stage" id="poemStage" aria-label="苏轼饮湖上初晴后雨解读">
+    <div class="chapter-carousel" id="chapterCarousel" aria-label="横向滑动诗词解读章节">
+      <article class="chapter-slide" data-weather="0.5">
+        <div class="chapter-content"><p class="chapter-kicker">01 · 遇见苏轼</p><h2 class="chapter-title">九百多年前，<br>他也看过这样的西湖</h2><div class="chapter-visual word-pair"><div class="word-chip"><span>湖面亮亮的</span><strong>晴</strong></div><div class="word-chip"><span>远山藏进雾里</span><strong>雨</strong></div></div></div>
+      </article>
+      <article class="chapter-slide" data-weather="0.5">
+        <div class="chapter-content"><p class="chapter-kicker">02 · 他这样写</p><h2 class="chapter-title">两种西湖，<br>各写成一句</h2><div class="chapter-visual"><p class="chapter-poem">水光潋滟晴方好</p><p class="chapter-poem">山色空蒙雨亦奇</p></div></div>
+      </article>
+      <article class="chapter-slide" data-weather="0.5">
+        <div class="chapter-content"><p class="chapter-kicker">03 · 都好看</p><h2 class="chapter-title">晴天真好，<br>雨天也奇妙</h2><div class="chapter-visual word-pair"><div class="word-chip"><span>晴天</span><strong>好</strong></div><div class="word-chip"><span>雨天</span><strong>奇</strong></div></div></div>
+      </article>
+      <article class="chapter-slide" data-weather="0.43">
+        <div class="chapter-content"><p class="chapter-kicker">04 · 更妙的比法</p><h2 class="chapter-title">他把西湖，<br>比作一个人</h2><div class="person-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="20" r="10"/><path d="M14 55c2-15 9-22 18-22s16 7 18 22M23 12c3-7 15-8 20 1"/></svg></div></div>
+      </article>
+      <article class="chapter-slide" data-weather="0.46">
+        <div class="chapter-content"><p class="chapter-kicker">05 · 一气呵成</p><h2 class="chapter-title">淡妆浓抹，<br>都是西湖</h2><div class="chapter-visual"><p class="chapter-poem">水光潋滟晴方好</p><p class="chapter-poem">山色空蒙雨亦奇</p><p class="chapter-poem gold">欲把西湖比西子</p><p class="chapter-poem gold">淡妆浓抹总相宜</p></div></div>
+      </article>
+    </div>
+    <div class="chapter-dots" id="chapterDots" aria-label="诗词章节分页">
+      <button class="chapter-dot is-active" type="button" data-chapter="0" aria-label="第1章"></button>
+      <button class="chapter-dot" type="button" data-chapter="1" aria-label="第2章"></button>
+      <button class="chapter-dot" type="button" data-chapter="2" aria-label="第3章"></button>
+      <button class="chapter-dot" type="button" data-chapter="3" aria-label="第4章"></button>
+      <button class="chapter-dot" type="button" data-chapter="4" aria-label="第5章"></button>
+    </div>
+    <span class="chapter-swipe-cue" id="chapterSwipeCue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></span>
+  </section>
+
+  <section class="stage guess-stage" id="guessStage" aria-labelledby="guessTitle">
+    <div class="guess-inner">
+      <p class="guess-kicker">最后一个小彩蛋</p>
+      <h2 id="guessTitle">我们的“西子”是谁？</h2>
+      <p class="guess-hint">就在你认识的人里</p>
+      <button class="egg-button" id="holdButton" type="button" disabled aria-label="长按三秒揭晓我们的西子">
+        <span class="egg-progress" aria-hidden="true"></span><span class="egg-shell" aria-hidden="true"></span><span class="egg-hold-label" id="holdLabel">按住 3 秒</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="stage answer-stage" id="answerStage" aria-label="西子答案揭晓">
+    <div class="answer-inner">
+      <p class="answer-kicker">答案揭晓</p>
+      <div class="family-emblem" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="27" r="13"/><path d="M27 72c2-22 10-33 23-33s21 11 23 33"/><circle cx="22" cy="56" r="8"/><path d="M9 83c1-13 6-20 13-20 6 0 10 4 12 11"/><circle cx="78" cy="56" r="8"/><path d="M66 74c2-7 6-11 12-11 7 0 12 7 13 20"/><path d="M35 72c4 7 9 11 15 11s11-4 15-11"/></svg></div>
+      <p class="answer-history">我们的西子</p>
+      <p class="answer-main">妈妈</p>
+    </div>
+  </section>
+
+  <div class="complete-action" id="completeAction"><button class="claim-button" id="claimButton" type="button">收下“三潭水光”</button></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <audio id="voicePlayer" preload="auto"></audio>
+</main>
+
+<script src="./app.js?v=20260809-poetry-v6-return1"></script>
+</body>
+</html>

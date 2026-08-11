@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6ecd2">
+  <title>每日旅行地图</title>
+  <link rel="stylesheet" href="./route-map.css?v=20260808-han-lamp1">
+  <link rel="stylesheet" href="./route-map-nine-day-backgrounds.css?v=20260809-crossworld1-lexicon1-onepage1-closefix1-rolemodel1">
+  <link rel="stylesheet" href="./journey-photo-set-flow.css?v=20260809-nanchang5">
+  <link rel="stylesheet" href="./journey-fragment-rewards.css?v=20260808-westlake-photo1-family2">
+  <link rel="stylesheet" href="./journey-interview-flow.css?v=20260809-westlake-photo1-family11-reset1">
+  <link rel="stylesheet" href="./journey-han-lamp-case-v2.css?v=20260808-story1">
+  <link rel="stylesheet" href="./journey-tiger-shadow-case.css?v=20260810-oldstyle1">
+  <link rel="stylesheet" href="./journey-gushan-silk-road-case.css?v=20260810-gushan1">
+  <link rel="stylesheet" href="./journey-jingdezhen-porcelain-light-case.css?v=20260810-jdz1">
+  <link rel="stylesheet" href="./route-map-itinerary-plan-demo.css?v=20260810-demo4-day2museum">
+</head>
+<body class="has-daily-background itinerary-plan-demo" data-mode="preview">
+  <div class="route-app">
+    <header class="route-head">
+      <div class="route-toolbar">
+        <a class="back-button" id="backButton" href="../01-map-home/index-0811.html" aria-label="返回旅程地图">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+        <div class="day-intro" id="dayIntro">
+          <h1 id="dayIntroTitle">动物早餐与冰雪</h1>
+          <p id="dayIntroThemes">房间动物早餐 · 一起堆雪人 · 时间小管家</p>
+        </div>
+        <button class="date-trigger" id="dateTrigger" type="button" aria-haspopup="dialog" aria-controls="datePopover" aria-expanded="false">
+          <span class="date-trigger-copy"><strong id="dateLabel">8月14日</strong><small id="dateCity">南通西 → 杭州西</small></span>
+          <svg class="date-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+        <button class="mode-trigger" id="modeTrigger" type="button" aria-haspopup="dialog" aria-hidden="true" tabindex="-1">行前</button>
+      </div>
+    </header>
+
+    <main class="map-stage" id="mapStage" aria-label="8月14日南通每日旅行地图">
+      <img class="daily-background" id="dailyBackground" alt="" draggable="false">
+      <div class="sky-wash" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </div>
+      <div class="distant-city" aria-hidden="true">
+        <span class="pagoda"><i></i><b></b><em></em></span>
+        <span class="city-name">杭州</span>
+      </div>
+
+      <svg class="route-lines" viewBox="0 0 390 730" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="routeGradient" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#f39a68"/>
+            <stop offset=".48" stop-color="#7ecab5"/>
+            <stop offset="1" stop-color="#8b79c9"/>
+          </linearGradient>
+          <filter id="routeGlow" x="-50%" y="-20%" width="200%" height="140%">
+            <feGaussianBlur stdDeviation="3" result="glow"/>
+            <feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <path class="route-shadow" d="M96 640 C58 577 77 532 151 499 S310 458 299 392 S91 351 104 282 S295 252 278 183 S113 142 135 79" pathLength="100"/>
+        <path class="route-base" d="M96 640 C58 577 77 532 151 499 S310 458 299 392 S91 351 104 282 S295 252 278 183 S113 142 135 79" pathLength="100"/>
+        <path class="route-progress" id="routeProgress" d="M96 640 C58 577 77 532 151 499 S310 458 299 392 S91 351 104 282 S295 252 278 183 S113 142 135 79" pathLength="100"/>
+      </svg>
+
+      <div class="terrain" aria-hidden="true">
+        <i class="terrain-patch patch-a"></i>
+        <i class="terrain-patch patch-b"></i>
+        <i class="terrain-patch patch-c"></i>
+        <i class="river"></i>
+        <i class="tree t1"></i><i class="tree t2"></i><i class="tree t3"></i>
+        <i class="tree t4"></i><i class="tree t5"></i><i class="tree t6"></i>
+      </div>
+
+      <div class="level-layer" id="levelLayer"></div>
+      <div class="traveler" id="traveler" aria-hidden="true">
+        <span class="traveler-shadow"></span>
+        <span class="traveler-body"><i></i><b></b></span>
+      </div>
+
+      <div class="journey-records" id="journeyRecords" aria-label="全程旅行记录" aria-live="polite">
+        <span class="record-item" id="fragmentRecord" aria-label="全程旅行记忆碎片">
+          <svg id="recordFragmentIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a2 2 0 1 1 4 0h6v6a2 2 0 1 1 0 4v6h-6a2 2 0 1 1-4 0H4v-6a2 2 0 1 1 0-4V4h6Z"/></svg>
+          <b id="recordFragmentCount">0/27</b>
+        </span>
+        <span class="record-item" id="photoRecord" aria-label="旅行照片">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h4l1.4-2h5.2l1.4 2h4v11H4Z"/><circle cx="12" cy="13" r="3.2"/></svg>
+          <b id="recordPhotoCount">0</b>
+        </span>
+        <span class="record-item" id="voiceRecord" aria-label="旅行对话">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4Z"/><path d="M8 10v3M12 8v7M16 10v3"/></svg>
+          <b id="recordVoiceCount">0</b>
+        </span>
+      </div>
+    </main>
+  </div>
+
+  <div class="popover-backdrop" id="popoverBackdrop" hidden></div>
+  <section class="date-popover" id="datePopover" role="dialog" aria-modal="true" aria-labelledby="dateTitle" hidden>
+    <div class="popover-head"><div><small>2026 · 盛夏旅行</small><strong id="dateTitle">选择一天</strong></div><button id="dateClose" type="button" aria-label="关闭日期选择">×</button></div>
+    <div class="date-grid" id="dateGrid"></div>
+  </section>
+
+  <section class="mode-popover" id="modePopover" role="dialog" aria-modal="true" aria-labelledby="modeTitle" hidden>
+    <div class="popover-head"><strong id="modeTitle">现在是什么时候？</strong><button id="modeClose" type="button" aria-label="关闭">×</button></div>
+    <div class="mode-grid" id="modeGrid">
+      <button type="button" data-mode="preview"><i>☀</i><span>行前</span></button>
+      <button type="button" data-mode="companion"><i>➜</i><span>行中</span></button>
+      <button type="button" data-mode="review"><i>★</i><span>晚上</span></button>
+    </div>
+  </section>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <section class="level-sheet" id="levelSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <div class="sheet-grip"></div>
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="关闭关卡">×</button>
+    <div class="sheet-main" id="sheetMain">
+      <div class="sheet-visual" id="sheetVisual">
+        <div class="visual-wash"></div>
+        <div class="sheet-badge"><time id="sheetTime">上午</time><strong id="sheetTitle">小动物开饭</strong></div>
+        <div class="interaction-stage" id="interactionStage" hidden></div>
+      </div>
+      <div class="action-tray" id="actionTray" data-actions="1" hidden>
+        <button class="sheet-action guide-action" id="guideAction" type="button">
+          <span class="action-ring"></span><i id="guideIcon">▶</i><small id="guideLabel">听一听</small>
+        </button>
+        <button class="sheet-action task-action" id="taskAction" type="button" hidden>
+          <span class="action-ring"></span><i id="taskIcon">●</i><small id="taskLabel">去完成</small>
+        </button>
+      </div>
+      <p class="parent-tip" id="parentTip" hidden></p>
+    </div>
+  </section>
+
+  <div class="game-level-overlay" id="gameLevelOverlay" hidden>
+    <div class="game-level-shell" role="dialog" aria-modal="true" aria-label="旅程小游戏">
+      <button class="game-level-close" id="gameLevelClose" type="button" aria-label="关闭游戏，返回今日行程">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 8l16 16M24 8 8 24"/></svg>
+      </button>
+      <iframe id="gameLevelFrame" title="旅程小游戏" allow="autoplay" referrerpolicy="same-origin"></iframe>
+    </div>
+  </div>
+
+  <div class="tiny-toast" id="tinyToast" role="status" aria-live="polite" hidden></div>
+  <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+
+  <script src="./itinerary-2026-v2.js?v=20260810-jdz1-slotmove4-day2museum"></script>
+  <script src="./challenge-system.js?v=20260810-jdz1-slotmove3"></script>
+  <script src="./journey-fragment-rewards.js?v=20260810-jdz1-slotmove3"></script>
+  <script src="./journey-interview-store.js?v=20260809-family11-reset1"></script>
+  <script src="./journey-interview-flow.js?v=20260809-westlake-photo1-family11-reset1"></script>
+  <script src="./journey-han-lamp-case-v2.js?v=20260810-oldstyle1"></script>
+  <script src="./journey-image-verifier.js?v=20260810-jdz1"></script>
+  <script src="./journey-gushan-silk-road-case.js?v=20260810-gushan5"></script>
+  <script src="./journey-jingdezhen-porcelain-light-case.js?v=20260810-jdz1"></script>
+  <script src="./crossworld-creative-album-content.js?v=20260810-crossworld4-slotmove1"></script>
+  <script src="./journey-challenge-templates.js?v=20260810-jdz1-slotmove1-safety4"></script>
+  <script src="./route-map-nine-day-backgrounds.js?v=20260810-jdz1-slotmove4-noswap"></script>
+  <script src="./route-map-itinerary-plan-demo.js?v=20260810-demo4-day2museum"></script>
+</body>
+</html>

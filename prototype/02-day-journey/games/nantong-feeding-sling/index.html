@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#193d32" />
+  <title>南通动物园 · 投喂巡游车</title>
+  <link rel="stylesheet" href="styles.css?v=20260808-food-icons1" />
+</head>
+<body>
+  <main class="game-shell" aria-label="南通动物园投喂巡游游戏">
+    <section class="game-stage" id="stage">
+      <canvas id="gameCanvas" aria-label="从车上选择食物并弹射给道路两边的动物"></canvas>
+
+      <header class="hud" id="hud">
+        <button class="icon-button glass" id="homeButton" aria-label="返回游戏首页">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 14.2 16 6l9 8.2v11H19v-7h-6v7H7Z" /></svg>
+        </button>
+
+        <div class="player-passes" aria-label="可乐和二宝的通关状态">
+          <div class="player-chip" data-player="cola">
+            <img src="assets/cola.svg" alt="" />
+            <span>可乐</span>
+            <i class="pass-check"><svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" /></svg></i>
+          </div>
+          <div class="ride-link"><span></span><svg viewBox="0 0 32 20"><path d="M4 13h20l4-6M10 13v4m10-4v4" /></svg><span></span></div>
+          <div class="player-chip" data-player="erbao">
+            <img src="assets/erbao.svg" alt="" />
+            <span>二宝</span>
+            <i class="pass-check"><svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" /></svg></i>
+          </div>
+        </div>
+
+        <button class="icon-button glass" id="soundButton" aria-label="开关声音" aria-pressed="false">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M6 13h6l6-5v16l-6-5H6Z" />
+            <path class="wave" d="M22 12c1.5 1 2.2 2.3 2.2 4s-.7 3-2.2 4m3-11c2.5 1.7 4 4 4 7s-1.5 5.3-4 7" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="ride-status" id="rideStatus" aria-hidden="true">
+        <div class="score-pill glass">
+          <svg viewBox="0 0 36 36"><path d="M5 25c7-13 17-18 27-18-2 13-10 23-27 18Z" /><path d="M7 25c7-6 13-10 21-14" /></svg>
+          <strong id="scoreValue">0</strong><span>/6</span>
+        </div>
+        <div class="road-progress">
+          <div class="road-progress__track"><i id="distanceFill"></i><b id="distanceCar"></b></div>
+        </div>
+        <div class="shot-pill glass">
+          <svg viewBox="0 0 36 36"><path d="M9 9c7 4 11 9 11 18M27 9c-7 4-11 9-11 18M8 9l4-4m16 4-4-4" /></svg>
+          <strong id="shotsValue">10</strong>
+        </div>
+      </div>
+
+      <div class="food-dock" id="foodDock" aria-label="点击食物，手动装进投弹器">
+        <button class="food-choice" data-food="leaf" aria-label="装填树叶" aria-pressed="false">
+          <svg class="food-icon food-icon--leaf" viewBox="-24 -24 48 48" aria-hidden="true"><ellipse cx="0" cy="0" rx="18" ry="10" transform="rotate(-25.8)"/><path d="M-13 7 14-7"/></svg>
+        </button>
+        <button class="food-choice" data-food="apple" aria-label="装填苹果" aria-pressed="false">
+          <svg class="food-icon food-icon--apple" viewBox="-24 -24 48 48" aria-hidden="true"><circle cx="-5" cy="1" r="11"/><circle cx="5" cy="1" r="11"/><path d="M0-8 4-18"/><ellipse class="apple-leaf" cx="10" cy="-14" rx="7" ry="4" transform="rotate(-20 10 -14)"/></svg>
+        </button>
+        <button class="food-choice" data-food="carrot" aria-label="装填胡萝卜" aria-pressed="false">
+          <svg class="food-icon food-icon--carrot" viewBox="-24 -24 48 48" aria-hidden="true"><path class="carrot-body" d="M-9-9 10-7 1 18Z"/><path d="M-5-8-12-18M0-8V-21M5-8 11-18"/></svg>
+        </button>
+      </div>
+
+      <div class="toast" id="gameToast" aria-live="polite"></div>
+
+      <section class="overlay intro-screen visible" id="introScreen">
+        <div class="intro-mark">
+          <span class="intro-road"></span>
+          <svg viewBox="0 0 64 48" aria-hidden="true"><path d="M10 29h44l-5-13H19Zm5 0v9m34-9v9M19 38h5m16 0h5" /></svg>
+        </div>
+        <p class="eyebrow">南通森林野生动物园</p>
+        <h1>投喂巡游车</h1>
+
+        <div class="two-riders" id="introRiders">
+          <div class="rider-card" data-player="cola"><img src="assets/cola.svg" alt="" /><strong>可乐</strong><i></i></div>
+          <span class="rider-plus">+</span>
+          <div class="rider-card" data-player="erbao"><img src="assets/erbao.svg" alt="" /><strong>二宝</strong><i></i></div>
+        </div>
+
+        <div class="mini-rule"><b>每人一次</b><span>两次通关 · 点亮碎片</span></div>
+
+        <button class="primary-action" id="tutorialButton">
+          <span>看看怎么玩</span>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="m15 10 15 10-15 10Z" /></svg>
+        </button>
+        <button class="text-action" id="quickStartButton">直接出发</button>
+      </section>
+
+      <section class="overlay tutorial-screen" id="tutorialScreen">
+        <div class="tutorial-topline"><span>一根手指就够了</span><button id="skipTutorialButton">跳过</button></div>
+        <div class="tutorial-scene">
+          <div class="tutorial-road"></div>
+          <div class="tutorial-animal tutorial-animal--left">
+            <span class="animal-face animal-face--deer"></span>
+            <i class="wish-bubble"><svg class="food-icon food-icon--carrot" viewBox="-24 -24 48 48" aria-hidden="true"><path class="carrot-body" d="M-9-9 10-7 1 18Z"/><path d="M-5-8-12-18M0-8V-21M5-8 11-18"/></svg></i>
+          </div>
+          <div class="tutorial-animal tutorial-animal--right">
+            <span class="animal-face animal-face--monkey"></span>
+            <i class="wish-bubble"><svg class="food-icon food-icon--apple" viewBox="-24 -24 48 48" aria-hidden="true"><circle cx="-5" cy="1" r="11"/><circle cx="5" cy="1" r="11"/><path d="M0-8 4-18"/><ellipse class="apple-leaf" cx="10" cy="-14" rx="7" ry="4" transform="rotate(-20 10 -14)"/></svg></i>
+          </div>
+          <div class="tutorial-jeep">
+            <span class="tutorial-sling"></span>
+            <svg class="tutorial-load food-icon food-icon--carrot" viewBox="-24 -24 48 48" aria-hidden="true"><path class="carrot-body" d="M-9-9 10-7 1 18Z"/><path d="M-5-8-12-18M0-8V-21M5-8 11-18"/></svg>
+          </div>
+          <span class="tutorial-hand"></span>
+          <svg class="tutorial-arc" viewBox="0 0 360 390" aria-hidden="true"><path d="M184 325C156 248 100 190 52 148" /></svg>
+        </div>
+        <div class="tutorial-copy">
+          <span class="tutorial-step active"><b>1</b>每次装食物</span>
+          <span class="tutorial-step"><b>2</b>反向拉</span>
+          <span class="tutorial-step"><b>3</b>松手投喂</span>
+        </div>
+        <button class="primary-action compact" id="startRideButton">
+          <span id="startRideLabel">可乐先出发</span>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="m15 10 15 10-15 10Z" /></svg>
+        </button>
+      </section>
+
+      <section class="overlay result-screen" id="resultScreen">
+        <div class="result-rays"></div>
+        <div class="result-avatar"><img id="resultAvatar" src="assets/cola.svg" alt="" /><i></i></div>
+        <p class="eyebrow" id="resultEyebrow">可乐完成巡游</p>
+        <h2 id="resultTitle">投喂成功</h2>
+        <div class="result-score"><strong id="resultScore">6</strong><span>只动物吃到喜欢的食物</span></div>
+        <div class="handoff" id="handoffPanel">
+          <span>下一位</span>
+          <img id="nextAvatar" src="assets/erbao.svg" alt="" />
+          <strong id="nextName">二宝</strong>
+        </div>
+        <button class="primary-action compact" id="nextRideButton">
+          <span>换一位出发</span>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="m15 10 15 10-15 10Z" /></svg>
+        </button>
+      </section>
+
+      <section class="overlay fail-screen" id="failScreen">
+        <div class="fail-sign"><svg viewBox="0 0 80 80"><path d="M12 52c8-22 48-22 56 0M26 31l8 8m0-8-8 8m20-8 8 8m0-8-8 8" /></svg></div>
+        <p class="eyebrow" id="failPlayer">可乐的巡游车到站了</p>
+        <h2>再试一次</h2>
+        <div class="missing-score"><span>还差</span><strong id="missingValue">2</strong><span>只</span></div>
+        <p>已经通过的另一位不会被清除</p>
+        <button class="primary-action compact" id="retryButton">
+          <span>重新出发</span>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M30 13V6l-4 4a12 12 0 1 0 4 14h-6a7 7 0 1 1-2-10l-5 5h13Z" /></svg>
+        </button>
+      </section>
+
+      <section class="overlay fragment-screen" id="fragmentScreen">
+        <div class="fragment-rays"></div>
+        <div class="finished-riders">
+          <span><img src="assets/cola.svg" alt="" /><i></i></span>
+          <span><img src="assets/erbao.svg" alt="" /><i></i></span>
+        </div>
+        <p class="eyebrow">两位小队员全部完成</p>
+        <div class="fragment-card">
+          <svg viewBox="0 0 140 140" aria-hidden="true">
+            <path class="fragment-edge" d="M70 6 87 20l22-2 6 21 17 14-10 20 3 22-21 8-12 19-22-9-22 9-12-19-21-8 3-22L8 53l17-14 6-21 22 2Z" />
+            <g class="fragment-paw"><ellipse cx="70" cy="84" rx="24" ry="20" /><circle cx="42" cy="61" r="10" /><circle cx="60" cy="44" r="10" /><circle cx="80" cy="44" r="10" /><circle cx="98" cy="61" r="10" /></g>
+          </svg>
+          <strong>动物餐盒碎片</strong>
+          <span>南通森林站</span>
+        </div>
+        <div class="fragment-actions">
+          <button class="secondary-action return-journey" id="returnJourneyButton" hidden><svg viewBox="0 0 32 32"><path d="M18 7 9 16l9 9M10 16h14" /></svg><span>回到今日行程</span></button>
+          <button class="secondary-action" id="playAgainButton"><svg viewBox="0 0 32 32"><path d="M25 9V3l-3 3a11 11 0 1 0 3.5 12H21a7 7 0 1 1-2-8.2L15 14h10V9Z" /></svg><span>一起再玩</span></button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <audio id="missionAudio" src="assets/feeding-sling-tutorial.mp3?v=20260808-tutorial2" preload="metadata"></audio>
+  <script src="game.js?v=20260808-manual-load1"></script>
+</body>
+</html>

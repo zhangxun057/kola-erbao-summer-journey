@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#193d59">
+  <title>南通 · 一起堆雪人</title>
+  <link rel="stylesheet" href="./styles.css?v=20260808-duo7">
+</head>
+<body>
+  <main class="game-shell" id="gameShell" aria-label="南通一起堆雪人双人接物游戏">
+    <div class="ice-background" aria-hidden="true"></div>
+    <canvas id="gameCanvas" aria-label="左右移动雪橇，接住当前雪人需要的材料，躲开带红色警示的干扰物"></canvas>
+
+    <header class="hud" id="hud">
+      <button class="home-button" id="homeButton" type="button" aria-label="返回今日行程">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M17.5 6 9 14l8.5 8M10 14h11"/></svg>
+      </button>
+      <div class="player-progress" aria-label="可乐和二宝的雪人进度">
+        <span class="player-chip cola" data-player="cola"><i>可</i><b>可乐</b><em></em></span>
+        <div class="snow-progress"><i id="progressFill"></i><b id="progressSled"></b></div>
+        <span class="player-chip erbao" data-player="erbao"><i>二</i><b>二宝</b><em></em></span>
+      </div>
+      <div class="warmth" id="warmth" aria-label="三次碰到干扰物的机会"><i></i><i></i><i></i></div>
+    </header>
+
+    <section class="next-supply" id="nextSupply" aria-live="polite">
+      <small id="playerPrompt">可乐现在要接</small>
+      <span id="needIcon" class="item-icon soft-snow"></span>
+      <b id="needText">松软雪球</b>
+    </section>
+    <div class="catch-toast" id="catchToast" role="status" aria-live="polite">接住了</div>
+    <div class="combo" id="combo"><small>连续补给</small><strong>×<span>2</span></strong></div>
+    <div class="impact-flash" id="impactFlash" aria-hidden="true"><i>!</i><b id="impactText">硬冰会砸坏雪橇</b></div>
+    <audio id="materialGuide" preload="auto"></audio>
+
+    <section class="screen intro visible" id="introScreen" aria-label="游戏玩法说明">
+      <p class="state-line">可乐先做右边的雪人，二宝接着做左边的。</p>
+      <button class="state-action" id="startButton" type="button" aria-label="可乐开始"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 14h17M15 7l7 7-7 7"/></svg></button>
+    </section>
+
+    <section class="screen handoff" id="handoffScreen" aria-label="可乐完成，轮到二宝">
+      <p class="state-line">可乐做好了，二宝从左边开始。</p>
+      <button class="state-action" id="nextPlayerButton" type="button" aria-label="二宝开始"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 14h17M15 7l7 7-7 7"/></svg></button>
+    </section>
+
+    <section class="screen finish" id="finishScreen" aria-label="两个雪人都完成">
+      <div class="finish-reward">
+        <div class="finish-fragment-section">
+          <p class="finish-fragment-title">收下冰雪勇气碎片</p>
+          <div class="journey-fragment" role="img" aria-label="冰雪勇气碎片">
+            <img src="./assets/fragment-ice-snow.webp" alt="" draggable="false">
+            <span aria-hidden="true">❄️</span>
+          </div>
+        </div>
+        <div class="finish-actions" aria-label="完成操作">
+          <button class="state-action finish-submit" id="returnButton" type="button" aria-label="提交并收下冰雪勇气碎片" title="提交"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m6 14 5 5L22 8"/></svg></button>
+          <button class="state-action finish-replay" id="againButton" type="button" aria-label="重新制作两个雪人" title="重玩"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M22 10a9 9 0 1 0 1 8M22 4v7h-7"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen fail" id="failScreen" aria-label="本轮补给没有完成">
+      <div class="hazard-sign" aria-hidden="true"><i>!</i></div>
+      <p class="state-line" id="failMessage">碰到三次干扰物了，再试一次。</p>
+      <button class="state-action" id="retryButton" type="button" aria-label="重新开始"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 14h17M15 7l7 7-7 7"/></svg></button>
+    </section>
+  </main>
+  <script src="./game.js?v=20260808-duo7"></script>
+</body>
+</html>

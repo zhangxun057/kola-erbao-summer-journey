@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">乌龟二宝头像</title>
+  <desc id="desc">背着青绿色龟壳、系蓝色小围巾的原创小乌龟</desc>
+  <circle id="badge" cx="80" cy="80" r="72" fill="#f1cf66"/>
+  <circle cx="80" cy="80" r="68" fill="none" stroke="#fff8e8" stroke-width="8"/>
+  <g id="shell">
+    <path d="M20 109c0-35 24-61 56-61s56 26 56 61v39H20Z" fill="#378a71" stroke="#345d4d" stroke-width="4"/>
+    <path d="M31 107c3-24 20-44 45-44s42 20 45 44Z" fill="#63b884"/>
+    <path d="M76 64v43M44 81l32 26 32-26M31 106h90" fill="none" stroke="#bfe09b" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <path id="neck" d="M54 116h52v31H54Z" fill="#82c98b"/>
+  <path id="head" d="M40 70c0-28 16-45 40-45s40 17 40 45v24c0 25-17 40-40 40S40 119 40 94Z" fill="#9ed797" stroke="#345d4d" stroke-width="4"/>
+  <path id="brows" d="M52 67c7-6 15-7 23-2M85 65c8-5 16-4 23 2" fill="none" stroke="#345d4d" stroke-width="3.2" stroke-linecap="round"/>
+  <g id="eyes" fill="#2f5145">
+    <ellipse cx="64" cy="80" rx="5" ry="6.5"/><ellipse cx="96" cy="80" rx="5" ry="6.5"/>
+    <circle cx="65" cy="78" r="1.5" fill="#fff"/><circle cx="97" cy="78" r="1.5" fill="#fff"/>
+  </g>
+  <g id="nose" fill="#548b6a"><circle cx="76" cy="96" r="2"/><circle cx="84" cy="96" r="2"/></g>
+  <path id="mouth" d="M65 105c9 9 21 9 30 0" fill="none" stroke="#476d58" stroke-width="3" stroke-linecap="round"/>
+  <g id="cheeks" fill="#ef9f83" opacity=".5"><ellipse cx="51" cy="101" rx="7" ry="4"/><ellipse cx="109" cy="101" rx="7" ry="4"/></g>
+  <g id="scarf"><path d="M51 125c17 8 41 8 58 0l-5 16c-16 6-32 6-48 0Z" fill="#3f88c5"/><path d="M95 137 113 153l-7-24Z" fill="#2f6fae"/></g>
+  <path id="leaf" d="M78 29c2-13 10-19 22-18-1 11-7 18-22 18Z" fill="#2f8c69"/>
+</svg>

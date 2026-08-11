@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">可爱的小猪可乐头像</title>
+  <desc id="desc">大眼睛、小鼻吻、戴旅行帽的原创小猪可乐</desc>
+  <circle id="badge" cx="80" cy="80" r="72" fill="#7fd6cc"/>
+  <circle cx="80" cy="80" r="68" fill="none" stroke="#fff8e8" stroke-width="8"/>
+  <g id="ears" fill="#f6b4b3" stroke="#663f3e" stroke-width="4">
+    <path d="M44 66c-16-4-22-18-14-29 9-12 27-4 32 12Z"/>
+    <path d="M116 66c16-4 22-18 14-29-9-12-27-4-32 12Z"/>
+  </g>
+  <path id="overalls" d="M28 150c7-31 24-45 52-45s45 14 52 45Z" fill="#ed6a58"/>
+  <path id="face" d="M38 75c0-31 18-49 42-49s42 18 42 49v17c0 29-18 44-42 44s-42-15-42-44Z" fill="#f8b9b6" stroke="#663f3e" stroke-width="4"/>
+  <g id="hat">
+    <path d="M43 52c9-23 23-32 42-31 17 1 27 9 33 25-30-1-50 1-75 6Z" fill="#f5c64c" stroke="#663f3e" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M40 54c27-9 52-11 79-8" fill="none" stroke="#fff1a7" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="98" cy="34" r="6" fill="#ea6b58"/>
+  </g>
+  <g id="brows" fill="none" stroke="#704542" stroke-width="2.8" stroke-linecap="round">
+    <path d="M49 72c6-5 12-5 18-1"/><path d="M93 71c6-4 12-4 18 1"/>
+  </g>
+  <g id="eyes" fill="#4d3332">
+    <ellipse cx="58" cy="84" rx="6.5" ry="8.5"/><ellipse cx="102" cy="84" rx="6.5" ry="8.5"/>
+    <circle cx="60" cy="81" r="2.4" fill="#fff"/><circle cx="104" cy="81" r="2.4" fill="#fff"/>
+  </g>
+  <g id="snout">
+    <ellipse cx="80" cy="104" rx="18" ry="13" fill="#ed9493" stroke="#663f3e" stroke-width="3"/>
+    <ellipse cx="73" cy="104" rx="2.4" ry="4" fill="#8d5452"/><ellipse cx="87" cy="104" rx="2.4" ry="4" fill="#8d5452"/>
+  </g>
+  <path id="mouth" d="M68 118c7 10 17 10 24 0" fill="#8d4846" stroke="#8d4846" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M74 119c4 3 8 3 12 0" fill="none" stroke="#fff1e7" stroke-width="2" stroke-linecap="round"/>
+  <g id="cheeks" fill="#e77f7e" opacity=".58">
+    <ellipse cx="48" cy="105" rx="9" ry="5"/><ellipse cx="112" cy="105" rx="9" ry="5"/>
+  </g>
+  <g id="overall-buttons" fill="#f8c94f" stroke="#fff1a7" stroke-width="1.5">
+    <circle cx="61" cy="134" r="4"/><circle cx="99" cy="134" r="4"/>
+  </g>
+</svg>

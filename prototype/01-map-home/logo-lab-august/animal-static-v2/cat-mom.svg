@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">猫妈妈头像</title>
+  <desc id="desc">戴圆眼镜和花朵发饰的原创奶油色猫妈妈</desc>
+  <circle id="badge" cx="80" cy="80" r="72" fill="#f5c97f"/>
+  <circle cx="80" cy="80" r="68" fill="none" stroke="#fff7e4" stroke-width="8"/>
+  <g id="ears">
+    <path d="M38 67 33 28c-1-7 5-10 10-6l29 23Z" fill="#fff1d1" stroke="#5a4038" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m122 67 5-39c1-7-5-10-10-6L88 45Z" fill="#fff1d1" stroke="#5a4038" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m42 55-3-23 19 16Z" fill="#ec9f99"/>
+    <path d="m118 55 3-23-19 16Z" fill="#ec9f99"/>
+  </g>
+  <path id="shoulders" d="M34 146c5-27 21-40 46-40s41 13 46 40Z" fill="#2f8b84"/>
+  <path id="scarf" d="M53 112c15 10 39 10 54 0l-7 19-20-9-20 9Z" fill="#e66b57"/>
+  <path id="face" d="M39 74c0-31 17-48 41-48s41 17 41 48v16c0 28-17 43-41 43S39 118 39 90Z" fill="#fff1d1" stroke="#5a4038" stroke-width="4"/>
+  <path id="forehead-mark" d="M64 32c3 9 9 14 16 14s13-5 16-14" fill="none" stroke="#e8a766" stroke-width="7" stroke-linecap="round"/>
+  <g id="brows" fill="none" stroke="#5a4038" stroke-width="3" stroke-linecap="round">
+    <path d="M52 69c5-4 10-4 15-1"/>
+    <path d="M93 68c5-3 10-3 15 1"/>
+  </g>
+  <g id="glasses" fill="none" stroke="#4b7774" stroke-width="3.5">
+    <circle cx="60" cy="81" r="13"/>
+    <circle cx="100" cy="81" r="13"/>
+    <path d="M73 80h14M42 77l6 2M118 77l-6 2"/>
+  </g>
+  <g id="eyes" fill="#49342f">
+    <ellipse cx="60" cy="82" rx="3.5" ry="5"/>
+    <ellipse cx="100" cy="82" rx="3.5" ry="5"/>
+  </g>
+  <path id="nose" d="M75 96h10l-5 6Z" fill="#d67d77"/>
+  <g id="mouth" fill="none" stroke="#8d4c45" stroke-width="2.8" stroke-linecap="round">
+    <path d="M80 102c-2 6-8 7-13 4M80 102c2 6 8 7 13 4"/>
+    <path d="M71 114c6 4 12 4 18 0"/>
+  </g>
+  <g id="whiskers" fill="none" stroke="#7b5d52" stroke-width="2" stroke-linecap="round">
+    <path d="M31 95h28M33 104l26-4M129 95h-28M127 104l-26-4"/>
+  </g>
+  <g id="cheeks" fill="#efa19a" opacity=".62">
+    <ellipse cx="50" cy="103" rx="8" ry="4"/>
+    <ellipse cx="110" cy="103" rx="8" ry="4"/>
+  </g>
+  <g id="flower" transform="translate(116 38)">
+    <circle r="6" fill="#f3b83f"/>
+    <circle cy="-8" r="5" fill="#fff2b2"/>
+    <circle cx="8" r="5" fill="#fff2b2"/>
+    <circle cy="8" r="5" fill="#fff2b2"/>
+    <circle cx="-8" r="5" fill="#fff2b2"/>
+  </g>
+</svg>
